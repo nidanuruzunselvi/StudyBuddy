@@ -1,0 +1,60 @@
+@model StudyBuddy.Models.Review
+@{
+    ViewData["Title"] = "Dersi Değerlendir";
+    var appointment = ViewBag.Appointment as StudyBuddy.Models.Appointment;
+    var availableTags = ViewBag.AvailableTags as string[] ?? Array.Empty<string>();
+}
+
+<h2>Dersi Değerlendir</h2>
+
+@if (appointment != null)
+{
+    <p class="text-muted">
+        <strong>Ders:</strong> @appointment.Course?.Title —
+        <strong>Eğitmen:</strong> @appointment.Course?.InstructorProfile?.User?.FullName
+    </p>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="AppointmentId" />
+    <input type="hidden" asp-for="InstructorProfileId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="Rating" class="form-label">Puan (1 - 5)</label>
+        <select asp-for="Rating" class="form-select">
+            <option value="5">5 - Mükemmel</option>
+            <option value="4">4 - Çok İyi</option>
+            <option value="3">3 - İyi</option>
+            <option value="2">2 - Orta</option>
+            <option value="1">1 - Zayıf</option>
+        </select>
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label d-block">Etiketler</label>
+        @foreach (var tag in availableTags)
+        {
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="selectedTags" value="@tag" id="tag_@tag" />
+                <label class="form-check-label" for="tag_@tag">@tag</label>
+            </div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label">Yorumunuz</label>
+        <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Comment" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Değerlendirmeyi Kaydet</button>
+    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Geri Dön</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,66 @@
+@model StudyBuddy.Models.Appointment
+@{
+    ViewData["Title"] = "Randevu Talebi Oluştur";
+    var course = ViewBag.Course as StudyBuddy.Models.Course;
+    var schedule = ViewBag.Schedule as StudyBuddy.Models.Schedule;
+    var meetingPlaces = ViewBag.MeetingPlaces as IEnumerable<StudyBuddy.Models.MeetingPlaceType> ?? Enumerable.Empty<StudyBuddy.Models.MeetingPlaceType>();
+}
+
+<h2>Randevu Talebi Oluştur</h2>
+
+@if (course != null && schedule != null)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@course.Title (@course.Subject?.Name)</h5>
+            <p class="mb-1"><strong>Eğitmen:</strong> @course.InstructorProfile?.User?.FullName</p>
+            <p class="mb-1"><strong>Tarih & Saat:</strong> @schedule.AvailableDate.ToString("dd.MM.yyyy") | @schedule.StartTime - @schedule.EndTime</p>
+            <p class="mb-0"><strong>Format & Ücret:</strong> @course.DeliveryFormat — @course.HourlyRate TL / saat</p>
+        </div>
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="CourseId" />
+    <input type="hidden" asp-for="ScheduleId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    @if (course?.DeliveryFormat == "Yüz Yüze" || course?.DeliveryFormat == "Her İkisi")
+    {
+        <div class="mb-3">
+            <label asp-for="MeetingPlaceTypeId" class="form-label">Buluşma Mekan Tipi</label>
+            <select asp-for="MeetingPlaceTypeId" class="form-select" asp-items="@(new SelectList(meetingPlaces, "Id", "Name"))">
+                <option value="">-- Mekan Seçiniz --</option>
+            </select>
+            <span asp-validation-for="MeetingPlaceTypeId" class="text-danger"></span>
+        </div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="StudentNote" class="form-label">Öğrenci Notu (İsteğe Bağlı)</label>
+        <textarea asp-for="StudentNote" class="form-control" rows="2" placeholder="Çalışmak istediğiniz konuları veya notunuzu yazabilirsiniz."></textarea>
+    </div>
+
+    <div class="border p-3 mb-3 rounded">
+        <h6>Ortaokul Öğrencileri İçin Veli Bilgileri</h6>
+        <div class="mb-2">
+            <label asp-for="ParentName" class="form-label">Veli Ad Soyad</label>
+            <input asp-for="ParentName" class="form-control" />
+            <span asp-validation-for="ParentName" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ParentContactNote" class="form-label">Veli İletişim Notu</label>
+            <input asp-for="ParentContactNote" class="form-control" placeholder="Telefon veya iletişim bilgisi" />
+            <span asp-validation-for="ParentContactNote" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Randevu Talebi Gönder</button>
+    <a asp-action="MyAppointments" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

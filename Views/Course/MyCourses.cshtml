@@ -1,0 +1,90 @@
+@model List<StudyBuddy.Models.Course>
+@{
+    ViewData["Title"] = "Ders İlanlarım";
+    bool isApproved = ViewBag.IsApproved ?? false;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-semibold mb-0" style="color: #3b5978;">Ders İlanlarım</h2>
+        @if (isApproved)
+        {
+            <a asp-action="Create" class="btn text-white" style="background-color: #5b9bd5;">+ Yeni Ders İlanı</a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm">@TempData["Error"]</div>
+    }
+
+    @if (!isApproved)
+    {
+        <div class="alert alert-info border-0 shadow-sm">
+            Hesabın admin onayında. Onaylandıktan sonra ders ilanı açabilirsin.
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center py-4 mb-0">Henüz açtığın bir ders ilanı yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background-color: #eef4f9;">
+                            <tr>
+                                <th class="ps-4">Başlık</th>
+                                <th>Branş</th>
+                                <th>Seviye</th>
+                                <th>Format</th>
+                                <th>Ücret</th>
+                                <th>Durum</th>
+                                <th class="text-end pe-4">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-medium">@item.Title</td>
+                                    <td>@item.Subject?.Name</td>
+                                    <td>@item.EducationLevel</td>
+                                    <td>@item.DeliveryFormat</td>
+                                    <td>@item.HourlyRate.ToString("0") TL</td>
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge rounded-pill" style="background-color: #a8e0d8; color: #19534c;">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-secondary">Pasif</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">Düzenle</a>
+                                        <form asp-action="ToggleActive" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                @(item.IsActive ? "Pasife Al" : "Yayına Al")
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

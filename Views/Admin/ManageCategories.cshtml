@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Branş ve Mekan Yönetimi";
+    var subjects = ViewBag.Subjects as List<StudyBuddy.Models.Subject> ?? new List<StudyBuddy.Models.Subject>();
+    var places = ViewBag.MeetingPlaceTypes as List<StudyBuddy.Models.MeetingPlaceType> ?? new List<StudyBuddy.Models.MeetingPlaceType>();
+}
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+    <h2>Branş ve Güvenli Buluşma Mekanları</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">← Admin Paneline Dön</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <!-- Sol Sütun: Ders Branşları -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Ders Branşları</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddSubject" method="post" class="d-flex gap-2 mb-3">
+                    <input type="text" name="name" class="form-control" placeholder="Yeni branş (Örn: Biyoloji)" required />
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                </form>
+
+                <ul class="list-group">
+                    @foreach (var subject in subjects)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@subject.Name</span>
+                            <form asp-action="DeleteSubject" method="post" class="m-0">
+                                <input type="hidden" name="id" value="@subject.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ Sütun: Güvenli Buluşma Mekan Tipleri -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Yüz Yüze Buluşma Mekan Tipleri</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddMeetingPlaceType" method="post" class="d-flex gap-2 mb-3">
+                    <input type="text" name="name" class="form-control" placeholder="Yeni mekan tipi (Örn: Belediye Etüt Merkezi)" required />
+                    <button type="submit" class="btn btn-success">Ekle</button>
+                </form>
+
+                <ul class="list-group">
+                    @foreach (var place in places)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@place.Name</span>
+                            <form asp-action="DeleteMeetingPlaceType" method="post" class="m-0">
+                                <input type="hidden" name="id" value="@place.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,119 @@
+@model IEnumerable<StudyBuddy.Models.Appointment>
+@{
+    ViewData["Title"] = "Randevularım";
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+}
+
+<h2>Randevularım</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Ders</th>
+            <th>Tarih & Saat</th>
+            <th>@(role == "Instructor" ? "Öğrenci" : "Eğitmen")</th>
+            <th>Mekan / Notlar</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    <strong>@item.Course?.Title</strong><br />
+                    <small class="text-muted">@item.Course?.Subject?.Name</small>
+                </td>
+                <td>
+                    @item.Schedule?.AvailableDate.ToString("dd.MM.yyyy")<br />
+                    <small>@item.Schedule?.StartTime - @item.Schedule?.EndTime</small>
+                </td>
+                <td>
+                    @if (role == "Instructor")
+                    {
+                        <span>@item.Student?.FullName (@item.Student?.GradeLevel)</span>
+                        @if (!string.IsNullOrWhiteSpace(item.ParentName))
+                        {
+                            <br /><small class="text-muted">Veli: @item.ParentName (@item.ParentContactNote)</small>
+                        }
+                    }
+                    else
+                    {
+                        <span>@item.Course?.InstructorProfile?.User?.FullName</span>
+                    }
+                </td>
+                <td>
+                    @if (item.MeetingPlaceType != null)
+                    {
+                        <div><strong>Mekan:</strong> @item.MeetingPlaceType.Name</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.StudentNote))
+                    {
+                        <div><strong>Öğrenci Notu:</strong> @item.StudentNote</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.InstructorMeetingNote))
+                    {
+                        <div class="text-info"><strong>Buluşma / Link:</strong> @item.InstructorMeetingNote</div>
+                    }
+                </td>
+                <td><span class="badge bg-secondary">@item.Status</span></td>
+                <td>
+                    @if (role == "Instructor" && item.Status == "Pending")
+                    {
+                        <form asp-action="Approve" method="post" class="mb-1">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="Buluşma yeri veya ders linki" />
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="CancelOrReject" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="newStatus" value="Rejected" />
+                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                        </form>
+                    }
+                    else if (role == "Instructor" && item.Status == "Approved")
+                    {
+                        <form asp-action="Complete" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-primary">Dersi Tamamla</button>
+                        </form>
+                    }
+
+                    @if (item.Status == "Pending" || item.Status == "Approved")
+                    {
+                        <form asp-action="CancelOrReject" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="newStatus" value="Cancelled" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                        </form>
+                    }
+
+                    @if (role == "Student" && item.Status == "Completed" && item.Review == null)
+                    {
+                        <a asp-controller="Review" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-warning">
+                            Değerlendir
+                        </a>
+                    }
+                    else if (item.Review != null)
+                    {
+                        <span class="text-success small">Puanlandı (@item.Review.Rating/5)</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,42 @@
+@model IEnumerable<StudyBuddy.Models.Favorite>
+@{
+    ViewData["Title"] = "Favori Eğitmenlerim";
+}
+
+<h2>Favori Eğitmenlerim</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz favori eğitmen eklemediniz.</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var fav in Model)
+        {
+            var instructor = fav.InstructorProfile;
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@instructor?.User?.FullName</h5>
+                        <p class="mb-1"><strong>Üniversite:</strong> @instructor?.University — @instructor?.Department</p>
+                        <p class="mb-1"><strong>Ortalama Puan:</strong> @instructor?.AverageRating / 5 (@instructor?.CompletedLessonsCount ders)</p>
+                        <p class="mb-2"><strong>Ders Formatı:</strong> @instructor?.TeachingFormat</p>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="ToggleFavorite" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="instructorProfileId" value="@fav.InstructorProfileId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Favorilerden Çıkar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,146 @@
+@model StudyBuddy.Models.AppUser
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">StudyBuddy'ye Kayıt Ol</h4>
+            </div>
+            <div class="card-body p-4">
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+
+                <form asp-action="Register" method="post" enctype="multipart/form-data">
+                    <!-- Rol Seçimi -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Hesap Türü</label>
+                        <select asp-for="Role" id="roleSelect" class="form-select" onchange="toggleRoleFields()">
+                            <option value="Student">Öğrenci (Ortaokul / Lise)</option>
+                            <option value="Instructor">Üniversiteli Eğitmen</option>
+                        </select>
+                    </div>
+
+                    <!-- Ortak Bilgiler -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FullName" class="form-label">Ad Soyad</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Örn: Zeynep Demir" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label">E-posta Adresi</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="Eğitmenler için .edu.tr zorunludur" required />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Password" class="form-label">Şifre</label>
+                            <input asp-for="Password" type="password" class="form-control" required />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="City" class="form-label">Şehir</label>
+                            <input asp-for="City" class="form-control" placeholder="Örn: Sakarya" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="District" class="form-label">İlçe</label>
+                            <input asp-for="District" class="form-control" placeholder="Örn: Serdivan" />
+                        </div>
+                    </div>
+
+                    <!-- Sadece Öğrenci Alanı -->
+                    <div id="studentFields" class="border rounded p-3 mb-3 bg-light">
+                        <h6 class="text-primary mb-2">Öğrenci Bilgileri</h6>
+                        <div class="mb-2">
+                            <label asp-for="GradeLevel" class="form-label">Eğitim Kademesi</label>
+                            <select asp-for="GradeLevel" class="form-select">
+                                <option value="">Seçiniz...</option>
+                                <option value="Ortaokul">Ortaokul</option>
+                                <option value="Lise">Lise</option>
+                            </select>
+                            <small class="text-muted">Ortaokul öğrencileri için randevu sırasında veli iletişim notu istenir.</small>
+                        </div>
+                    </div>
+
+                    <!-- Sadece Eğitmen Alanları -->
+                    <div id="instructorFields" class="border rounded p-3 mb-3 bg-light" style="display:none;">
+                        <h6 class="text-success mb-2">Üniversiteli Eğitmen Doğrulama ve Profil Bilgileri</h6>
+                        <div class="alert alert-info py-2 small">
+                            Eğitmen başvurularında <strong>.edu.tr</strong> uzantılı e-posta ve e-Devlet barkodlu öğrenci belgesi zorunludur.
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Üniversite</label>
+                                <input type="text" name="University" class="form-control" placeholder="Örn: Sakarya Üniversitesi" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Bölüm</label>
+                                <input type="text" name="Department" class="form-control" placeholder="Örn: Yazılım Mühendisliği" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Sınıf</label>
+                                <select name="ClassYear" class="form-select">
+                                    <option value="">Seçiniz...</option>
+                                    <option value="1. Sınıf">1. Sınıf</option>
+                                    <option value="2. Sınıf">2. Sınıf</option>
+                                    <option value="3. Sınıf">3. Sınıf</option>
+                                    <option value="4. Sınıf">4. Sınıf</option>
+                                    <option value="Yüksek Lisans">Yüksek Lisans</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ders Verme Tercihi</label>
+                                <select name="TeachingFormat" class="form-select">
+                                    <option value="Her İkisi">Her İkisi (Online & Yüz Yüze)</option>
+                                    <option value="Online">Sadece Online</option>
+                                    <option value="Yüz Yüze">Sadece Yüz Yüze</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Güçlü Olduğunuz Dersler / Sınavlar</label>
+                            <input type="text" name="StrongSubjects" class="form-control" placeholder="Örn: TYT-AYT Matematik, LGS Fen Bilimleri" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kısa Tanıtım (Biyografi)</label>
+                            <textarea name="Bio" class="form-control" rows="2" placeholder="Kendinizi ve ders işleme tarzınızı kısaca tanıtın..."></textarea>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">e-Devlet Öğrenci Belgesi (PDF / Görsel)</label>
+                            <input type="file" name="StudentDocument" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <span>Zaten hesabın var mı? </span>
+                    <a asp-action="Login">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleRoleFields() {
+        var role = document.getElementById("roleSelect").value;
+        document.getElementById("studentFields").style.display = (role === "Student") ? "block" : "none";
+        document.getElementById("instructorFields").style.display = (role === "Instructor") ? "block" : "none";
+    }
+    document.addEventListener("DOMContentLoaded", toggleRoleFields);
+</script>

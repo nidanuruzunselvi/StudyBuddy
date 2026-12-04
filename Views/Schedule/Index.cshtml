@@ -1,0 +1,118 @@
+@model List<StudyBuddy.Models.Schedule>
+@{
+    ViewData["Title"] = "Müsaitlik Takvimim";
+    bool isApproved = ViewBag.IsApproved ?? false;
+}
+
+<div class="container py-4">
+    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Müsaitlik Takvimim</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm">@TempData["Error"]</div>
+    }
+
+    @if (!isApproved)
+    {
+        <div class="alert alert-info border-0 shadow-sm">
+            Hesabın henüz admin onayında olduğu için yeni müsaitlik saati ekleyemezsin.
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm mb-4" style="background-color: #f4f8fb;">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-3" style="color: #3b5978;">Yeni Müsait Saat Ekle</h5>
+                <form asp-action="Create" method="post" class="row g-3 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-3">
+                        <label class="form-label">Tarih</label>
+                        <input type="date" name="availableDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Başlangıç</label>
+                        <input type="time" name="startTime" class="form-control" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Bitiş</label>
+                        <input type="time" name="endTime" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ders Formatı</label>
+                        <select name="format" class="form-select">
+                            <option value="Online">Online</option>
+                            <option value="Yüz Yüze">Yüz Yüze</option>
+                            <option value="Her İkisi">Her İkisi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn w-100 text-white" style="background-color: #5b9bd5;">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center py-4 mb-0">Henüz eklenmiş bir müsaitlik slotun yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background-color: #eef4f9;">
+                            <tr>
+                                <th class="ps-4">Tarih</th>
+                                <th>Saat Aralığı</th>
+                                <th>Format</th>
+                                <th>Durum</th>
+                                <th class="text-end pe-4">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">@item.AvailableDate.ToString("dd.MM.yyyy")</td>
+                                    <td>@item.StartTime - @item.EndTime</td>
+                                    <td>@item.Format</td>
+                                    <td>
+                                        @if (item.IsBooked)
+                                        {
+                                            <span class="badge rounded-pill" style="background-color: #f2a6b3; color: #5c1d2a;">Dolu</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill" style="background-color: #a8e0d8; color: #19534c;">Müsait</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        @if (!item.IsBooked)
+                                        {
+                                            <form asp-action="Delete" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Silinemez</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

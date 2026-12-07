@@ -7,6 +7,7 @@ using StudyBuddy.Models;
 
 namespace StudyBuddy.Controllers
 {
+    //only students can write reviews and manage favorite instructors.
     [Authorize(Roles = "Student")]
     public class ReviewController : Controller
     {
@@ -17,13 +18,14 @@ namespace StudyBuddy.Controllers
             _context = context;
         }
 
+        //Get current student id from login cookie.
         private int GetCurrentUserId()
         {
             var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
             return int.TryParse(idClaim, out var userId) ? userId : 0;
         }
 
-        // Tamamlanmış randevu için değerlendirme formunu açar
+        // open review form for a finished lesson
         [HttpGet]
         public async Task<IActionResult> Create(int appointmentId)
         {
@@ -36,15 +38,15 @@ namespace StudyBuddy.Controllers
             if (appointment == null)
                 return NotFound();
 
-            // Yalnızca tamamlanmış derslere ve daha önce yorum yapılmamış randevulara izin verir
+            //student can review only completed lessons with no review yet
             if (appointment.Status != "Completed" || appointment.Review != null)
             {
-                TempData["Error"] = "Yalnızca tamamlanmış ve henüz değerlendirilmemiş derslere yorum yapılabilir.";
+                TempData["Error"] = "You can only review completed lessons that have not been reviewed yet.";
                 return RedirectToAction("MyAppointments", "Appointment");
             }
 
             ViewBag.Appointment = appointment;
-            ViewBag.AvailableTags = new[] { "Sabırlı", "Sınav Odaklı", "Zamanında Geldi", "Açık Anlatımlı", "Kaynak Paylaşan" };
+            ViewBag.AvailableTags = new[] { "Patient", "Exam Focused", "On Time", "Clear Explanation", "Shares Resources" };
 
             return View(new Review
             {
@@ -53,7 +55,7 @@ namespace StudyBuddy.Controllers
             });
         }
 
-        // Değerlendirmeyi kaydeder ve eğitmenin ortalama puanını günceller
+        //Save review and update instructor average rating
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Review review, string[]? selectedTags)
@@ -73,7 +75,7 @@ namespace StudyBuddy.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Appointment = appointment;
-                ViewBag.AvailableTags = new[] { "Sabırlı", "Sınav Odaklı", "Zamanında Geldi", "Açık Anlatımlı", "Kaynak Paylaşan" };
+                ViewBag.AvailableTags = new[] { "Patient", "Exam Focused", "On Time", "Clear Explanation", "Shares Resources" };
                 return View(review);
             }
 
@@ -87,7 +89,7 @@ namespace StudyBuddy.Controllers
             _context.Reviews.Add(review);
             await _context.SaveChangesAsync();
 
-            // Eğitmenin ortalama yıldız puanını güncel yorumlara göre yeniden hesaplar
+            //Recalculate instructor average rating after new review.
             var instructorProfile = await _context.InstructorProfiles.FindAsync(review.InstructorProfileId);
             if (instructorProfile != null)
             {
@@ -99,11 +101,11 @@ namespace StudyBuddy.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            TempData["Success"] = "Değerlendirmeniz kaydedildi ve eğitmen puanı güncellendi.";
+            TempData["Success"] = "Review saved and instructor rating updated.";
             return RedirectToAction("MyAppointments", "Appointment");
         }
 
-        // Eğitmeni favorilere ekler veya favorilerden çıkarır
+        //add or remove instructor from student's favorites
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleFavorite(int instructorProfileId, string? returnUrl)
@@ -115,7 +117,7 @@ namespace StudyBuddy.Controllers
             if (existing != null)
             {
                 _context.Favorites.Remove(existing);
-                TempData["Success"] = "Eğitmen favorilerden çıkarıldı.";
+                TempData["Success"] = "Instructor removed from favorites.";
             }
             else
             {
@@ -125,7 +127,7 @@ namespace StudyBuddy.Controllers
                     InstructorProfileId = instructorProfileId,
                     CreatedAt = DateTime.Now
                 });
-                TempData["Success"] = "Eğitmen favorilerinize eklendi.";
+                TempData["Success"] = "Instructor added to favorites.";
             }
 
             await _context.SaveChangesAsync();
@@ -136,7 +138,7 @@ namespace StudyBuddy.Controllers
             return RedirectToAction(nameof(MyFavorites));
         }
 
-        // Öğrencinin favori eğitmenlerini listeler
+        // show favorite instructors for current student.
         public async Task<IActionResult> MyFavorites()
         {
             var studentId = GetCurrentUserId();

@@ -1,11 +1,13 @@
+<!--appointments list page for both student and instructor-->
 @model IEnumerable<StudyBuddy.Models.Appointment>
 @{
-    ViewData["Title"] = "Randevularım";
+    ViewData["Title"] = "My Appointments";
     var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
 }
 
 <h2>Appointments</h2>
 
+<!--show success or error messages from controller-->
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
@@ -39,12 +41,13 @@
                     <small>@item.Schedule?.StartTime - @item.Schedule?.EndTime</small>
                 </td>
                 <td>
+                    <!--instructor sees student info and parent info if added-->
                     @if (role == "Instructor")
                     {
                         <span>@item.Student?.FullName (@item.Student?.GradeLevel)</span>
                         @if (!string.IsNullOrWhiteSpace(item.ParentName))
                         {
-                            <br /><small class="text-muted">Veli: @item.ParentName (@item.ParentContactNote)</small>
+                            <br /><small class="text-muted">Parent: @item.ParentName (@item.ParentContactNote)</small>
                         }
                     }
                     else
@@ -53,6 +56,7 @@
                     }
                 </td>
                 <td>
+                    <!--show meeting place, student note, and instructor meeting note-->
                     @if (item.MeetingPlaceType != null)
                     {
                         <div><strong>Location:</strong> @item.MeetingPlaceType.Name</div>
@@ -68,6 +72,7 @@
                 </td>
                 <td><span class="badge bg-secondary">@item.Status</span></td>
                 <td>
+                    <!--instructor actions for pending or approved appointments-->
                     @if (role == "Instructor" && item.Status == "Pending")
                     {
                         <form asp-action="Approve" method="post" class="mb-1">
@@ -92,6 +97,7 @@
                         </form>
                     }
 
+                    <!--Allow cancel while appointment is pending or approved -->
                     @if (item.Status == "Pending" || item.Status == "Approved")
                     {
                         <form asp-action="CancelOrReject" method="post" class="d-inline">
@@ -102,6 +108,7 @@
                         </form>
                     }
 
+                    <!-- student can write a review only after lesson is completed -->
                     @if (role == "Student" && item.Status == "Completed" && item.Review == null)
                     {
                         <a asp-controller="Review" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-warning">
@@ -110,7 +117,7 @@
                     }
                     else if (item.Review != null)
                     {
-                        <span class="text-success small">Puanlandı (@item.Review.Rating/5)</span>
+                        <span class="text-success small">Rated (@item.Review.Rating/5)</span>
                     }
                 </td>
             </tr>

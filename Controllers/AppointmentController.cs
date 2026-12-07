@@ -7,7 +7,7 @@ using StudyBuddy.Models;
 
 namespace StudyBuddy.Controllers
 {
-    // Sadece giriş yapmış kullanıcılar randevu işlemlerine erişebilir
+    //only logged in users can open appointment pages.
     [Authorize]
     public class AppointmentController : Controller
     {
@@ -18,14 +18,14 @@ namespace StudyBuddy.Controllers
             _context = context;
         }
 
-        // Giriş yapan kullanıcının Id değerini Cookie Claim içinden okur
+        // get current user id from login cookie
         private int GetCurrentUserId()
         {
             var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
             return int.TryParse(idClaim, out var userId) ? userId : 0;
         }
 
-        // Öğrencinin aldığı randevuları veya eğitmenin kendisine gelen randevuları listeler
+        // show appointments list for student or instructor.
         public async Task<IActionResult> MyAppointments()
         {
             var userId = GetCurrentUserId();
@@ -33,13 +33,14 @@ namespace StudyBuddy.Controllers
 
             if (role == "Instructor")
             {
-                // Eğitmenin kendi profiline ait ders randevularını getirir
+                //Find instructor profile of this user
                 var profile = await _context.InstructorProfiles
                     .FirstOrDefaultAsync(p => p.UserId == userId);
 
                 if (profile == null)
                     return View(new List<Appointment>());
 
+                //Get appointments for instructor's courses.
                 var instructorAppointments = await _context.Appointments
                     .Include(a => a.Student)
                     .Include(a => a.Course).ThenInclude(c => c!.Subject)
@@ -52,7 +53,7 @@ namespace StudyBuddy.Controllers
                 return View(instructorAppointments);
             }
 
-            // Öğrencinin kendi talep ettiği randevuları getirir
+            //get appointments booked by this student
             var studentAppointments = await _context.Appointments
                 .Include(a => a.Course).ThenInclude(c => c!.Subject)
                 .Include(a => a.Course).ThenInclude(c => c!.InstructorProfile).ThenInclude(p => p!.User)
@@ -66,7 +67,7 @@ namespace StudyBuddy.Controllers
             return View(studentAppointments);
         }
 
-        // Randevu talep formunu açar (courseId ve scheduleId dışarıdan seçilmiş olarak gelir)
+        // open create appointment page with selected course and time slot.
         [Authorize(Roles = "Student")]
         [HttpGet]
         public async Task<IActionResult> Create(int courseId, int scheduleId)
@@ -80,8 +81,9 @@ namespace StudyBuddy.Controllers
                 .FirstOrDefaultAsync(s => s.Id == scheduleId && !s.IsBooked);
 
             if (course == null || schedule == null)
-                return NotFound("Ders veya seçilen müsait saat slotu bulunamadı.");
+                return NotFound("Course or selected free time slot not found.");
 
+            //send course,schedule and meeting places to view
             ViewBag.Course = course;
             ViewBag.Schedule = schedule;
             ViewBag.MeetingPlaces = await _context.MeetingPlaceTypes.ToListAsync();
@@ -95,7 +97,7 @@ namespace StudyBuddy.Controllers
             return View(model);
         }
 
-        // Randevu talebini doğrular, ortaokul veli kuralını denetler ve slotu kilitler
+        //check form inputs,lock the time slot and save appointment.
         [Authorize(Roles = "Student")]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -109,23 +111,23 @@ namespace StudyBuddy.Controllers
             if (student == null || schedule == null || course == null)
                 return NotFound();
 
-            // Slot başka bir öğrenci tarafından kapıldıysa engeller
+            //check if slot is already booked by someone else
             if (schedule.IsBooked)
-                ModelState.AddModelError("", "Bu saat slotu az önce başka bir randevu için kilitlendi.");
+                ModelState.AddModelError("", "This time slot is already booked.");
 
-            // Öğrenci Ortaokul seviyesindeyse veli adı ve iletişim notu zorunludur
+            //if student is in middle school, parent info is required
             if (string.Equals(student.GradeLevel, "Ortaokul", StringComparison.OrdinalIgnoreCase))
             {
                 if (string.IsNullOrWhiteSpace(appointment.ParentName))
-                    ModelState.AddModelError(nameof(appointment.ParentName), "Ortaokul öğrencileri için veli adı zorunludur.");
+                    ModelState.AddModelError(nameof(appointment.ParentName), "Parent name is required for middle school students.");
 
                 if (string.IsNullOrWhiteSpace(appointment.ParentContactNote))
-                    ModelState.AddModelError(nameof(appointment.ParentContactNote), "Ortaokul öğrencileri için veli iletişim notu zorunludur.");
+                    ModelState.AddModelError(nameof(appointment.ParentContactNote), "Parent contact note is required for middle school students.");
             }
 
-            // Ders formatı Yüz Yüze veya Her İkisi ise mekan tipi seçimi kontrol edilir
+            //check meeting place if lesson is face to face
             if (course.DeliveryFormat == "Yüz Yüze" && appointment.MeetingPlaceTypeId == null)
-                ModelState.AddModelError(nameof(appointment.MeetingPlaceTypeId), "Yüz yüze ders için buluşma mekan tipi seçmelisiniz.");
+                ModelState.AddModelError(nameof(appointment.MeetingPlaceTypeId), "Please choose a meeting place for face-to-face lessons.");
 
             if (!ModelState.IsValid)
             {
@@ -135,7 +137,7 @@ namespace StudyBuddy.Controllers
                 return View(appointment);
             }
 
-            // Randevu ve slot kilitleme işlemini tek transaction içinde güvenle kaydeder
+            //use transaction so appointment save and slot lock happen together
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
@@ -149,13 +151,14 @@ namespace StudyBuddy.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                TempData["Success"] = "Randevu talebiniz oluşturuldu ve eğitmen onayına gönderildi.";
+                TempData["Success"] = "Appointment request sent to the instructor.";
                 return RedirectToAction(nameof(MyAppointments));
             }
             catch
             {
+                //Undo changes if something goes wrong.
                 await transaction.RollbackAsync();
-                ModelState.AddModelError("", "Randevu oluşturulurken bir hata oluştu.");
+                ModelState.AddModelError("", "Could not create appointment.");
                 ViewBag.Course = course;
                 ViewBag.Schedule = schedule;
                 ViewBag.MeetingPlaces = await _context.MeetingPlaceTypes.ToListAsync();
@@ -163,7 +166,7 @@ namespace StudyBuddy.Controllers
             }
         }
 
-        // Eğitmen randevuyu onaylar ve buluşma noktası / online link notunu ekler
+        //instructor approves appointment and adds meeting place or online link
         [Authorize(Roles = "Instructor")]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -175,15 +178,15 @@ namespace StudyBuddy.Controllers
 
             appointment.Status = "Approved";
             appointment.InstructorMeetingNote = string.IsNullOrWhiteSpace(instructorMeetingNote)
-                ? "Eğitmen tarafından onaylandı."
+                ? "Approved by instructor."
                 : instructorMeetingNote.Trim();
 
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Randevu onaylandı ve buluşma notu kaydedildi.";
+            TempData["Success"] = "Appointment approved.";
             return RedirectToAction(nameof(MyAppointments));
         }
 
-        // Randevu iptal veya reddedildiğinde slotu transaction içinde tekrar boşa çıkarır
+        //Cancel or reject appointment and make the time slot free again.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelOrReject(int id, string newStatus)
@@ -203,8 +206,7 @@ namespace StudyBuddy.Controllers
             {
                 appointment.Status = newStatus;
 
-
-                // İptal veya ret durumunda kilitli saat slotu yeniden müsait hale gelir
+                //unlock the schedule slot so others can book it
                 if (appointment.Schedule != null)
                 {
                     appointment.Schedule.IsBooked = false;
@@ -214,19 +216,19 @@ namespace StudyBuddy.Controllers
                 await transaction.CommitAsync();
 
                 TempData["Success"] = newStatus == "Cancelled"
-                    ? "Randevu iptal edildi ve saat slotu yeniden açıldı."
-                    : "Randevu talebi reddedildi ve saat slotu yeniden açıldı.";
+                    ? "Appointment cancelled and time slot is free again."
+                    : "Appointment rejected and time slot is free again.";
             }
             catch
             {
                 await transaction.RollbackAsync();
-                TempData["Error"] = "İşlem sırasında bir hata oluştu; değişiklikler geri alındı.";
+                TempData["Error"] = "Something went wrong, changes were cancelled.";
             }
 
             return RedirectToAction(nameof(MyAppointments));
         }
 
-        // Eğitmen tamamlanan dersi "Completed" yapar ve ders sayacını artırır
+        //mark lesson as completed and add 1 to instructor's lesson count
         [Authorize(Roles = "Instructor")]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -247,7 +249,7 @@ namespace StudyBuddy.Controllers
             }
 
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Ders tamamlandı olarak işaretlendi.";
+            TempData["Success"] = "Lesson marked as completed.";
             return RedirectToAction(nameof(MyAppointments));
         }
     }

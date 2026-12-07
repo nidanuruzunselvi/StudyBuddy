@@ -1,170 +1,70 @@
-@* Binds the view to a collection of AppUser models *@
-@model IEnumerable<StudyBuddy.Models.AppUser>
+<!-- admin page to view and moderate student reviews -->
+@model IEnumerable<StudyBuddy.Models.Review>
 
 @{
-    // Sets the page title in ViewData
-    ViewData["Title"] = "Admin Management Panel";
+    // Sets the page title
+    ViewData["Title"] = "Review Moderation";
 }
 
-<!-- Displays the panel header and navigation buttons for category and review management -->
 <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
-    <h2>Admin Management Panel</h2>
-    <div>
-        <a asp-action="ManageCategories" class="btn btn-outline-primary me-2">Subject & Location Management</a>
-        <a asp-action="ModerateReviews" class="btn btn-outline-secondary">Review Moderation</a>
-    </div>
+    <h2>Review Moderation</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Admin Panel</a>
 </div>
 
-<!-- Displays a success alert message when an admin action completes -->
+<!-- Shows feedback message after deleting a review -->
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
 }
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
 
-<!-- Displays summary statistic cards for the admin dashboard -->
-<div class="row mb-4">
-    <!-- Shows the count of pending instructor applications -->
-    <div class="col-md-3 mb-2">
-        <div class="card border-warning shadow-sm">
-            <div class="card-body">
-                <h6 class="text-muted">Pending Instructors</h6>
-                <h3 class="text-warning mb-0">@ViewBag.PendingCount</h3>
-            </div>
-        </div>
+<!-- Shows an info message when there are no reviews yet -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">There are no reviews to moderate yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Instructor</th>
+                    <th>Course</th>
+                    <th>Rating</th>
+                    <th>Tags</th>
+                    <th>Comment</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loops through each review for moderation -->
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td>@review.Student?.FullName</td>
+                        <td>@review.InstructorProfile?.User?.FullName</td>
+                        <td>@review.Appointment?.Course?.Title</td>
+                        <td>@review.Rating / 5</td>
+                        <td>@review.SelectedTags</td>
+                        <td>@review.Comment</td>
+                        <td>@review.CreatedAt.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <!-- Deletes an inappropriate review -->
+                            <form asp-action="DeleteReview" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@review.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
-    <!-- Shows the count of approved instructors -->
-    <div class="col-md-3 mb-2">
-        <div class="card border-success shadow-sm">
-            <div class="card-body">
-                <h6 class="text-muted">Approved Instructors
-
-                    
-                </h6>
-                <h3 class="text-success mb-0">@ViewBag.ApprovedInstructorsCount</h3>
-            </div>
-        </div>
-    </div>
-    <!-- Shows the count of active course listings -->
-    <div class="col-md-3 mb-2">
-        <div class="card border-primary shadow-sm">
-            <div class="card-body">
-                <h6 class="text-muted">Active Course Listings</h6>
-                <h3 class="text-primary mb-0">@ViewBag.ActiveCoursesCount</h3>
-            </div>
-        </div>
-    </div>
-    <!-- Shows the total number of appointments in the system -->
-    <div class="col-md-3 mb-2">
-        <div class="card border-dark shadow-sm">
-            <div class="card-body">
-                <h6 class="text-muted">Total Appointments</h6>
-                <h3 class="text-dark mb-0">@ViewBag.TotalAppointmentsCount</h3>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Displays the card containing pending university instructor applications -->
-<div class="card shadow-sm">
-    <div class="card-header bg-dark text-white">
-        <h5 class="mb-0">Pending Instructor Applications</h5>
-    </div>
-    <div class="card-body">
-        <!-- Displays a message if there are no pending applications -->
-        @if (!Model.Any())
-        {
-            <p class="text-muted mb-0">There are no pending instructor applications.</p>
-        }
-        else
-        {
-            <!-- Renders the responsive table of pending instructor applications -->
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Name Surname</th>
-                            <th>University Email</th>
-                            <th>University / Department / Class</th>
-                            <th>Strong Subjects</th>
-                            <th>e-Devlet Document</th>
-                            <th style="width: 280px;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Iterates through each pending instructor application -->
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <!-- Displays the applicant's full name and location -->
-                                <td>
-                                    <strong>@item.FullName</strong><br />
-                                    <small class="text-muted">@item.City / @item.District</small>
-                                </td>
-                                <!-- Displays the applicant's university email badge -->
-                                <td>
-                                    <span class="badge bg-info text-dark">@item.Email</span>
-                                </td>
-                                <!-- Displays the applicant's university, department, and class year -->
-                                <td>
-                                    @item.InstructorProfile?.University<br />
-                                    <small>@item.InstructorProfile?.Department (@item.InstructorProfile?.ClassYear)</small>
-                                </td>
-                                <!-- Displays the applicant's strong academic subjects -->
-                                <td>@item.InstructorProfile?.StrongSubjects</td>
-                                <!-- Provides a link to inspect the uploaded student certificate in a new tab -->
-                                <td>
-                                    @if (!string.IsNullOrEmpty(item.InstructorProfile?.StudentDocumentPath))
-                                    {
-                                        <a href="@item.InstructorProfile.StudentDocumentPath" target="_blank" class="btn btn-sm btn-outline-dark">
-                                            Inspect Document
-                                        </a>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-danger small">No documents available</span>
-                                    }
-                                </td>
-                                <!-- Provides approve and reject action controls for the application -->
-                                <td>
-                                    <!-- Submits the approval request for the instructor application -->
-                                    <form asp-action="ApproveInstructor" method="post" class="d-inline">
-                                        <input type="hidden" name="id" value="@item.Id" />
-                                        <button type="submit" class="btn btn-sm btn-success">Confirm</button>
-                                    </form>
-
-                                    <!-- Opens the modal dialog to enter a rejection reason -->
-                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal-@item.Id">
-                                        Reject
-                                    </button>
-
-                                    <!-- Defines the modal dialog for rejecting an instructor application -->
-                                    <div class="modal fade" id="rejectModal-@item.Id" tabindex="-1">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <form asp-action="RejectInstructor" method="post">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Reject Application: @item.FullName</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <input type="hidden" name="id" value="@item.Id" />
-                                                        <label class="form-label">Rejection Reason</label>
-                                                        <textarea name="rejectionReason" class="form-control" rows="3" placeholder="e.g., The uploaded student document has a barcode that cannot be read." required></textarea>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                        <button type="submit" class="btn btn-danger">Confirm Rejection</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </div>
-</div>
+}

@@ -18,7 +18,7 @@ namespace StudyBuddy.Controllers
             _context = context;
         }
 
-        // Displays the admin dashboard and pending instructor applications (GET)
+        // Displays the admin dashboard, pending instructor applications, and reviews (GET)
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -38,6 +38,16 @@ namespace StudyBuddy.Controllers
             ViewBag.TotalAppointmentsCount = await _context.Appointments
                 .CountAsync();
 
+            // Loads reviews with student, instructor, and course info for moderation
+            ViewBag.Reviews = await _context.Reviews
+                .Include(r => r.Student)
+                .Include(r => r.InstructorProfile)
+                    .ThenInclude(ip => ip!.User)
+                .Include(r => r.Appointment)
+                    .ThenInclude(a => a!.Course)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
             // Retrieves pending instructor applications ordered by creation date
             var pendingInstructors = await _context.Users
                 .Include(u => u.InstructorProfile)
@@ -46,6 +56,27 @@ namespace StudyBuddy.Controllers
                 .ToListAsync();
 
             return View(pendingInstructors);
+        }
+
+        // Deletes an inappropriate or unwanted review during moderation (POST)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteReview(int id)
+        {
+            // Finds the review by ID
+            var review = await _context.Reviews.FindAsync(id);
+            if (review == null)
+            {
+                TempData["Error"] = "Review not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Removes the review from the database
+            _context.Reviews.Remove(review);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Review deleted successfully.";
+            return RedirectToAction(nameof(Index));
         }
 
         // Approves an instructor application (POST)

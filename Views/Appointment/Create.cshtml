@@ -1,19 +1,21 @@
+<!--student form to send a new appointment request-->
 @model StudyBuddy.Models.Appointment
 @{
-    ViewData["Title"] = "Randevu Talebi Oluştur";
+    ViewData["Title"] = "Create Appointment Request";
     var course = ViewBag.Course as StudyBuddy.Models.Course;
     var schedule = ViewBag.Schedule as StudyBuddy.Models.Schedule;
     var meetingPlaces = ViewBag.MeetingPlaces as IEnumerable<StudyBuddy.Models.MeetingPlaceType> ?? Enumerable.Empty<StudyBuddy.Models.MeetingPlaceType>();
 }
 
-<h2>Randevu Talebi Oluştur</h2>
+<h2>Create Appointment Request</h2>
 
+<!--show selected course,date,time slot and price info-->
 @if (course != null && schedule != null)
 {
     <div class="card mb-3">
         <div class="card-body">
             <h5 class="card-title">@course.Title (@course.Subject?.Name)</h5>
-            <p class="mb-1"><strong>İnstructor:</strong> @course.InstructorProfile?.User?.FullName</p>
+            <p class="mb-1"><strong>Instructor:</strong> @course.InstructorProfile?.User?.FullName</p>
             <p class="mb-1"><strong>Date and Hour:</strong> @schedule.AvailableDate.ToString("dd.MM.yyyy") | @schedule.StartTime - @schedule.EndTime</p>
             <p class="mb-0"><strong>Format & Fee:</strong> @course.DeliveryFormat — @course.HourlyRate TL / hour</p>
         </div>
@@ -27,6 +29,7 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
+    <!--Ask for meeting place when lesson is face to face or both-->
     @if (course?.DeliveryFormat == "Face to Face" || course?.DeliveryFormat == "Both")
     {
         <div class="mb-3">
@@ -38,11 +41,13 @@
         </div>
     }
 
+    <!--Optional note from student about topics-->
     <div class="mb-3">
         <label asp-for="StudentNote" class="form-label">Student Note (Optional)</label>
         <textarea asp-for="StudentNote" class="form-control" rows="2" placeholder="You can write the topics you want to study or your notes here."></textarea>
     </div>
 
+    <!--parent details section for middle school students-->
     <div class="border p-3 mb-3 rounded">
         <h6>Parent Information</h6>
         <div class="mb-2">

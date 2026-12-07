@@ -1,17 +1,19 @@
+<!--review form for student after lesson is completed -->
 @model StudyBuddy.Models.Review
 @{
-    ViewData["Title"] = "Dersi Değerlendir";
+    ViewData["Title"] = "Rate Lesson";
     var appointment = ViewBag.Appointment as StudyBuddy.Models.Appointment;
     var availableTags = ViewBag.AvailableTags as string[] ?? Array.Empty<string>();
 }
 
-<h2>Dersi Değerlendir</h2>
+<h2>Rate Lesson</h2>
 
+<!--show course and instructor info for this lesson-->
 @if (appointment != null)
 {
     <p class="text-muted">
-        <strong>Ders:</strong> @appointment.Course?.Title —
-        <strong>Eğitmen:</strong> @appointment.Course?.InstructorProfile?.User?.FullName
+        <strong>Course:</strong> @appointment.Course?.Title —
+        <strong>Instructor:</strong> @appointment.Course?.InstructorProfile?.User?.FullName
     </p>
 }
 
@@ -22,20 +24,22 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
+    <!--Rating dropdown from 1 to 5-->
     <div class="mb-3">
-        <label asp-for="Rating" class="form-label">Puan (1 - 5)</label>
+        <label asp-for="Rating" class="form-label">Rating (1 - 5)</label>
         <select asp-for="Rating" class="form-select">
-            <option value="5">5 - Perfect</option>
-            <option value="4">4 - Very Good</option>
-            <option value="3">3 - Good</option>
-            <option value="2">2 - Average</option>
-            <option value="1">1 - Poor</option>
+            <option value="5">5 - Mükemmel</option>
+            <option value="4">4 - Çok İyi</option>
+            <option value="3">3 - İyi</option>
+            <option value="2">2 - Orta</option>
+            <option value="1">1 - Zayıf</option>
         </select>
         <span asp-validation-for="Rating" class="text-danger"></span>
     </div>
 
+    <!--optional quick tags for instructor-->
     <div class="mb-3">
-        <label class="form-label d-block">Etiketler</label>
+        <label class="form-label d-block">Tags</label>
         @foreach (var tag in availableTags)
         {
             <div class="form-check form-check-inline">
@@ -45,14 +49,15 @@
         }
     </div>
 
+    <!--student comment box-->
     <div class="mb-3">
         <label asp-for="Comment" class="form-label">Your Comment</label>
         <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Comment" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-primary">Save Review</button>
-    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Back to Appointments</a>
+    <button type="submit" class="btn btn-primary">Değerlendirmeyi Kaydet</button>
+    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Geri Dön</a>
 </form>
 
 @section Scripts {

@@ -5,10 +5,10 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
-    <h2>Admin Yönetim Paneli</h2>
+    <h2>Admin Management Panel</h2>
     <div>
-        <a asp-action="ManageCategories" class="btn btn-outline-primary me-2">Branş & Mekan Yönetimi</a>
-        <a asp-action="ModerateReviews" class="btn btn-outline-secondary">Yorum Denetimi</a>
+        <a asp-action="ManageCategories" class="btn btn-outline-primary me-2">Subject & Location Management</a>
+        <a asp-action="ModerateReviews" class="btn btn-outline-secondary">Review Moderation</a>
     </div>
 </div>
 
@@ -17,12 +17,11 @@
     <div class="alert alert-success">@TempData["Success"]</div>
 }
 
-<!-- Özet İstatistik Kartları -->
 <div class="row mb-4">
     <div class="col-md-3 mb-2">
         <div class="card border-warning shadow-sm">
             <div class="card-body">
-                <h6 class="text-muted">Onay Bekleyen Eğitmen</h6>
+                <h6 class="text-muted">Pending Instructors</h6>
                 <h3 class="text-warning mb-0">@ViewBag.PendingCount</h3>
             </div>
         </div>
@@ -30,7 +29,10 @@
     <div class="col-md-3 mb-2">
         <div class="card border-success shadow-sm">
             <div class="card-body">
-                <h6 class="text-muted">Onaylı Eğitmen</h6>
+                <h6 class="text-muted">Approved Instructors
+
+                    
+                </h6>
                 <h3 class="text-success mb-0">@ViewBag.ApprovedInstructorsCount</h3>
             </div>
         </div>
@@ -38,7 +40,7 @@
     <div class="col-md-3 mb-2">
         <div class="card border-primary shadow-sm">
             <div class="card-body">
-                <h6 class="text-muted">Aktif Ders İlanı</h6>
+                <h6 class="text-muted">Active Course Listings</h6>
                 <h3 class="text-primary mb-0">@ViewBag.ActiveCoursesCount</h3>
             </div>
         </div>
@@ -46,22 +48,21 @@
     <div class="col-md-3 mb-2">
         <div class="card border-dark shadow-sm">
             <div class="card-body">
-                <h6 class="text-muted">Toplam Randevu</h6>
+                <h6 class="text-muted">Total Appointments</h6>
                 <h3 class="text-dark mb-0">@ViewBag.TotalAppointmentsCount</h3>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Onay Bekleyen Eğitmen Başvuruları -->
 <div class="card shadow-sm">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0">Onay Bekleyen Üniversiteli Eğitmen Başvuruları</h5>
+        <h5 class="mb-0">Pending Instructor Applications</h5>
     </div>
     <div class="card-body">
         @if (!Model.Any())
         {
-            <p class="text-muted mb-0">Şu anda onay bekleyen eğitmen başvurusu bulunmuyor.</p>
+            <p class="text-muted mb-0">There are no pending instructor applications.</p>
         }
         else
         {
@@ -69,12 +70,12 @@
                 <table class="table table-bordered align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th>Ad Soyad</th>
-                            <th>Üniversite E-postası</th>
-                            <th>Üniversite / Bölüm / Sınıf</th>
-                            <th>Güçlü Dersler</th>
-                            <th>e-Devlet Belgesi</th>
-                            <th style="width: 280px;">İşlem</th>
+                            <th>Name Surname</th>
+                            <th>University Email</th>
+                            <th>University / Department / Class</th>
+                            <th>Strong Subjects</th>
+                            <th>e-Devlet Document</th>
+                            <th style="width: 280px;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,36 +103,35 @@
                                     }
                                     else
                                     {
-                                        <span class="text-danger small">Belge yok</span>
+                                        <span class="text-danger small">No documents available</span>
                                     }
                                 </td>
                                 <td>
                                     <form asp-action="ApproveInstructor" method="post" class="d-inline">
                                         <input type="hidden" name="id" value="@item.Id" />
-                                        <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        <button type="submit" class="btn btn-sm btn-success">Confirm</button>
                                     </form>
 
                                     <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal-@item.Id">
                                         Reddet
                                     </button>
 
-                                    <!-- Reddetme Gerekçesi Modalı -->
                                     <div class="modal fade" id="rejectModal-@item.Id" tabindex="-1">
                                         <div class="modal-dialog">
                                             <div class="modal-content">
                                                 <form asp-action="RejectInstructor" method="post">
                                                     <div class="modal-header">
-                                                        <h5 class="modal-title">Başvuruyu Reddet: @item.FullName</h5>
+                                                        <h5 class="modal-title">Reject Application: @item.FullName</h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                     </div>
                                                     <div class="modal-body">
                                                         <input type="hidden" name="id" value="@item.Id" />
-                                                        <label class="form-label">Red Gerekçesi</label>
-                                                        <textarea name="rejectionReason" class="form-control" rows="3" placeholder="Örn: Yüklenen öğrenci belgesinde barkod okunamıyor." required></textarea>
+                                                        <label class="form-label">Rejection Reason</label>
+                                                        <textarea name="rejectionReason" class="form-control" rows="3" placeholder="e.g., The uploaded student document has a barcode that cannot be read." required></textarea>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
-                                                        <button type="submit" class="btn btn-danger">Reddi Onayla</button>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger">Confirm Rejection</button>
                                                     </div>
                                                 </form>
                                             </div>

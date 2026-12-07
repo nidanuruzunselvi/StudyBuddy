@@ -1,11 +1,11 @@
 @model List<StudyBuddy.Models.Schedule>
 @{
-    ViewData["Title"] = "Müsaitlik Takvimim";
+    ViewData["Title"] = "My Availability Calendar";
     bool isApproved = ViewBag.IsApproved ?? false;
 }
 
 <div class="container py-4">
-    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Müsaitlik Takvimim</h2>
+    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">My Availability Calendar</h2>
 
     @if (TempData["Success"] != null)
     {
@@ -19,38 +19,38 @@
     @if (!isApproved)
     {
         <div class="alert alert-info border-0 shadow-sm">
-            Hesabın henüz admin onayında olduğu için yeni müsaitlik saati ekleyemezsin.
+            You cannot add new availability hours because your account is still awaiting admin approval.
         </div>
     }
     else
     {
         <div class="card border-0 shadow-sm mb-4" style="background-color: #f4f8fb;">
             <div class="card-body p-4">
-                <h5 class="card-title mb-3" style="color: #3b5978;">Yeni Müsait Saat Ekle</h5>
+                <h5 class="card-title mb-3" style="color: #3b5978;">Add New Availability Hour</h5>
                 <form asp-action="Create" method="post" class="row g-3 align-items-end">
                     @Html.AntiForgeryToken()
                     <div class="col-md-3">
-                        <label class="form-label">Tarih</label>
+                        <label class="form-label">Date</label>
                         <input type="date" name="availableDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Başlangıç</label>
+                        <label class="form-label">Start Time</label>
                         <input type="time" name="startTime" class="form-control" required />
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Bitiş</label>
+                        <label class="form-label">End Time</label>
                         <input type="time" name="endTime" class="form-control" required />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Ders Formatı</label>
+                        <label class="form-label">Subject Format</label>
                         <select name="format" class="form-select">
                             <option value="Online">Online</option>
-                            <option value="Yüz Yüze">Yüz Yüze</option>
-                            <option value="Her İkisi">Her İkisi</option>
+                            <option value="Yüz Yüze">Face to Face</option>
+                            <option value="Her İkisi">Both</option>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <button type="submit" class="btn w-100 text-white" style="background-color: #5b9bd5;">Ekle</button>
+                        <button type="submit" class="btn w-100 text-white" style="background-color: #5b9bd5;">Add</button>
                     </div>
                 </form>
             </div>
@@ -61,7 +61,7 @@
         <div class="card-body p-0">
             @if (!Model.Any())
             {
-                <p class="text-muted text-center py-4 mb-0">Henüz eklenmiş bir müsaitlik slotun yok.</p>
+                <p class="text-muted text-center py-4 mb-0">You don't have any availability slots added yet.</p>
             }
             else
             {
@@ -69,11 +69,11 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead style="background-color: #eef4f9;">
                             <tr>
-                                <th class="ps-4">Tarih</th>
-                                <th>Saat Aralığı</th>
+                                <th class="ps-4">Date</th>
+                                <th>Time Slot</th>
                                 <th>Format</th>
-                                <th>Durum</th>
-                                <th class="text-end pe-4">İşlem</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -99,12 +99,12 @@
                                             <form asp-action="Delete" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.Id" />
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                             </form>
                                         }
                                         else
                                         {
-                                            <span class="text-muted small">Silinemez</span>
+                                            <span class="text-muted small">Cannot Delete</span>
                                         }
                                     </td>
                                 </tr>

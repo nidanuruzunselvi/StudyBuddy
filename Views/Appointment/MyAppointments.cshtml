@@ -4,7 +4,7 @@
     var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
 }
 
-<h2>Randevularım</h2>
+<h2>Appointments</h2>
 
 @if (TempData["Success"] != null)
 {
@@ -18,12 +18,12 @@
 <table class="table table-bordered align-middle">
     <thead>
         <tr>
-            <th>Ders</th>
-            <th>Tarih & Saat</th>
-            <th>@(role == "Instructor" ? "Öğrenci" : "Eğitmen")</th>
-            <th>Mekan / Notlar</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
+            <th>Course</th>
+            <th>Date & Time</th>
+            <th>@(role == "Instructor" ? "Student" : "Instructor")</th>
+            <th>Location / Notes</th>
+            <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -55,15 +55,15 @@
                 <td>
                     @if (item.MeetingPlaceType != null)
                     {
-                        <div><strong>Mekan:</strong> @item.MeetingPlaceType.Name</div>
+                        <div><strong>Location:</strong> @item.MeetingPlaceType.Name</div>
                     }
                     @if (!string.IsNullOrWhiteSpace(item.StudentNote))
                     {
-                        <div><strong>Öğrenci Notu:</strong> @item.StudentNote</div>
+                        <div><strong>Student Note:</strong> @item.StudentNote</div>
                     }
                     @if (!string.IsNullOrWhiteSpace(item.InstructorMeetingNote))
                     {
-                        <div class="text-info"><strong>Buluşma / Link:</strong> @item.InstructorMeetingNote</div>
+                        <div class="text-info"><strong>Meeting / Link:</strong> @item.InstructorMeetingNote</div>
                     }
                 </td>
                 <td><span class="badge bg-secondary">@item.Status</span></td>
@@ -73,14 +73,14 @@
                         <form asp-action="Approve" method="post" class="mb-1">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
-                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="Buluşma yeri veya ders linki" />
-                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="Meeting place or class link" />
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
                         </form>
                         <form asp-action="CancelOrReject" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
                             <input type="hidden" name="newStatus" value="Rejected" />
-                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
                         </form>
                     }
                     else if (role == "Instructor" && item.Status == "Approved")
@@ -88,7 +88,7 @@
                         <form asp-action="Complete" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
-                            <button type="submit" class="btn btn-sm btn-primary">Dersi Tamamla</button>
+                            <button type="submit" class="btn btn-sm btn-primary">Complete the Lesson</button>
                         </form>
                     }
 
@@ -98,14 +98,14 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
                             <input type="hidden" name="newStatus" value="Cancelled" />
-                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                         </form>
                     }
 
                     @if (role == "Student" && item.Status == "Completed" && item.Review == null)
                     {
                         <a asp-controller="Review" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-warning">
-                            Değerlendir
+                             Write a Review       
                         </a>
                     }
                     else if (item.Review != null)

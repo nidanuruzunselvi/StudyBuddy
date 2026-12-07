@@ -1,6 +1,6 @@
 @model List<StudyBuddy.Models.Course>
 @{
-    ViewData["Title"] = "Dersleri Keşfet";
+    ViewData["Title"] = "Explore the Lessons";
 }
 
 <style>
@@ -15,43 +15,43 @@
 </style>
 
 <div class="container py-4">
-    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Dersleri Keşfet</h2>
+    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Explore the Lessons</h2>
 
     <div class="card border-0 shadow-sm mb-4" style="background-color: #f4f8fb; border-radius: 14px;">
         <div class="card-body p-4">
             <form method="get" asp-action="Index" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label small text-muted">Arama</label>
-                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Ders veya eğitmen ara..." />
+                    <label class="form-label small text-muted">Search</label>
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search for courses or instructors..." />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small text-muted">Branş</label>
+                    <label class="form-label small text-muted">Subject</label>
                     <select name="subjectId" asp-items="ViewBag.Subjects" class="form-select">
-                        <option value="">Tümü</option>
+                        <option value="">All</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small text-muted">Seviye</label>
+                    <label class="form-label small text-muted">Level</label>
                     <select name="educationLevel" class="form-select">
-                        <option value="">Tümü</option>
-                        <option value="Ortaokul" selected="@(ViewBag.SelectedEducationLevel == "Ortaokul")">Ortaokul</option>
-                        <option value="Lise" selected="@(ViewBag.SelectedEducationLevel == "Lise")">Lise</option>
+                        <option value="">All</option>
+                        <option value="Ortaokul" selected="@(ViewBag.SelectedEducationLevel == "Ortaokul")">Middle School</option>
+                        <option value="Lise" selected="@(ViewBag.SelectedEducationLevel == "Lise")">High School</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small text-muted">Format</label>
                     <select name="deliveryFormat" class="form-select">
-                        <option value="">Tümü</option>
+                        <option value="">All</option>
                         <option value="Online" selected="@(ViewBag.SelectedDeliveryFormat == "Online")">Online</option>
                         <option value="Yüz Yüze" selected="@(ViewBag.SelectedDeliveryFormat == "Yüz Yüze")">Yüz Yüze</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small text-muted">Şehir</label>
-                    <input type="text" name="city" value="@ViewBag.SelectedCity" class="form-control" placeholder="Örn: Sakarya" />
+                    <label class="form-label small text-muted">City</label>
+                    <input type="text" name="city" value="@ViewBag.SelectedCity" class="form-control" placeholder="e.g., Sakarya" />
                 </div>
                 <div class="col-md-1">
-                    <button type="submit" class="btn w-100 text-white" style="background-color: #5b9bd5;">Bul</button>
+                    <button type="submit" class="btn w-100 text-white" style="background-color: #5b9bd5;">Find</button>
                 </div>
             </form>
         </div>
@@ -60,7 +60,7 @@
     @if (!Model.Any())
     {
         <div class="alert alert-light border text-center py-5 text-muted">
-            Aradığın kriterlere uygun aktif bir ders ilanı bulunamadı.
+            No active lesson listing matching your criteria could be found.
         </div>
     }
     else

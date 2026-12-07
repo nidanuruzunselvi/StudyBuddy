@@ -13,9 +13,9 @@
     <div class="card mb-3">
         <div class="card-body">
             <h5 class="card-title">@course.Title (@course.Subject?.Name)</h5>
-            <p class="mb-1"><strong>Eğitmen:</strong> @course.InstructorProfile?.User?.FullName</p>
-            <p class="mb-1"><strong>Tarih & Saat:</strong> @schedule.AvailableDate.ToString("dd.MM.yyyy") | @schedule.StartTime - @schedule.EndTime</p>
-            <p class="mb-0"><strong>Format & Ücret:</strong> @course.DeliveryFormat — @course.HourlyRate TL / saat</p>
+            <p class="mb-1"><strong>İnstructor:</strong> @course.InstructorProfile?.User?.FullName</p>
+            <p class="mb-1"><strong>Date and Hour:</strong> @schedule.AvailableDate.ToString("dd.MM.yyyy") | @schedule.StartTime - @schedule.EndTime</p>
+            <p class="mb-0"><strong>Format & Fee:</strong> @course.DeliveryFormat — @course.HourlyRate TL / hour</p>
         </div>
     </div>
 }
@@ -27,38 +27,38 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-    @if (course?.DeliveryFormat == "Yüz Yüze" || course?.DeliveryFormat == "Her İkisi")
+    @if (course?.DeliveryFormat == "Face to Face" || course?.DeliveryFormat == "Both")
     {
         <div class="mb-3">
-            <label asp-for="MeetingPlaceTypeId" class="form-label">Buluşma Mekan Tipi</label>
+            <label asp-for="MeetingPlaceTypeId" class="form-label">Meeting Place Type</label>
             <select asp-for="MeetingPlaceTypeId" class="form-select" asp-items="@(new SelectList(meetingPlaces, "Id", "Name"))">
-                <option value="">-- Mekan Seçiniz --</option>
+                <option value="">-- Select Place --</option>
             </select>
             <span asp-validation-for="MeetingPlaceTypeId" class="text-danger"></span>
         </div>
     }
 
     <div class="mb-3">
-        <label asp-for="StudentNote" class="form-label">Öğrenci Notu (İsteğe Bağlı)</label>
-        <textarea asp-for="StudentNote" class="form-control" rows="2" placeholder="Çalışmak istediğiniz konuları veya notunuzu yazabilirsiniz."></textarea>
+        <label asp-for="StudentNote" class="form-label">Student Note (Optional)</label>
+        <textarea asp-for="StudentNote" class="form-control" rows="2" placeholder="You can write the topics you want to study or your notes here."></textarea>
     </div>
 
     <div class="border p-3 mb-3 rounded">
-        <h6>Ortaokul Öğrencileri İçin Veli Bilgileri</h6>
+        <h6>Parent Information</h6>
         <div class="mb-2">
-            <label asp-for="ParentName" class="form-label">Veli Ad Soyad</label>
+            <label asp-for="ParentName" class="form-label">Parent Name Surname</label>
             <input asp-for="ParentName" class="form-control" />
             <span asp-validation-for="ParentName" class="text-danger"></span>
         </div>
         <div>
-            <label asp-for="ParentContactNote" class="form-label">Veli İletişim Notu</label>
-            <input asp-for="ParentContactNote" class="form-control" placeholder="Telefon veya iletişim bilgisi" />
+            <label asp-for="ParentContactNote" class="form-label">Parent Contact Note</label>
+            <input asp-for="ParentContactNote" class="form-control" placeholder="Phone number or contact information" />
             <span asp-validation-for="ParentContactNote" class="text-danger"></span>
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Randevu Talebi Gönder</button>
-    <a asp-action="MyAppointments" class="btn btn-secondary">İptal</a>
+    <button type="submit" class="btn btn-primary">Submit Appointment Request</button>
+    <a asp-action="MyAppointments" class="btn btn-secondary">Cancel</a>
 </form>
 
 @section Scripts {

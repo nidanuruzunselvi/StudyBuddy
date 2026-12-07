@@ -203,6 +203,7 @@ namespace StudyBuddy.Controllers
             {
                 appointment.Status = newStatus;
 
+
                 // İptal veya ret durumunda kilitli saat slotu yeniden müsait hale gelir
                 if (appointment.Schedule != null)
                 {

@@ -3,13 +3,16 @@
     ViewData["Title"] = "Edit Course Listing";
 }
 
+<!-- Form page for instructors to edit an existing course listing -->
 <div class="container py-4" style="max-width: 720px;">
     <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Edit Course Listing</h2>
 
     <div class="card border-0 shadow-sm p-4" style="background-color: #f4f8fb; border-radius: 14px;">
+        <!-- Course edit form with anti-forgery protection -->
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
             @Html.AntiForgeryToken()
 
+            <!-- Subject selection dropdown -->
             <div class="mb-3">
                 <label asp-for="SubjectId" class="form-label">Subject</label>
                 <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select"></select>
@@ -28,6 +31,7 @@
                 <span asp-validation-for="Description" class="text-danger small"></span>
             </div>
 
+            <!-- Education level, delivery format, and hourly rate fields -->
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
                     <label asp-for="EducationLevel" class="form-label">Education Level</label>
@@ -51,6 +55,7 @@
                 </div>
             </div>
 
+            <!-- Save and cancel buttons -->
             <div class="d-flex gap-2">
                 <button type="submit" class="btn text-white px-4" style="background-color: #5b9bd5;">Save</button>
                 <a asp-action="MyCourses" class="btn btn-outline-secondary">Cancel</a>

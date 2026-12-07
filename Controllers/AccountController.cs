@@ -8,23 +8,27 @@ using StudyBuddy.Models;
 
 namespace StudyBuddy.Controllers
 {
+    // Handles user registration, login, logout, and access denial operations
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
 
+        // Initializes the controller with the database context and web hosting environment
         public AccountController(ApplicationDbContext context, IWebHostEnvironment env)
         {
             _context = context;
             _env = env;
         }
 
+        // Displays the registration page (GET)
         [HttpGet]
         public IActionResult Register()
         {
             return View();
         }
 
+        // Processes the user registration form submission (POST)
         [HttpPost]
         public async Task<IActionResult> Register(
             AppUser model,
@@ -36,42 +40,46 @@ namespace StudyBuddy.Controllers
             string? TeachingFormat,
             IFormFile? StudentDocument)
         {
-            // E-posta daha önce alınmış mı kontrolü
+            // Checks whether the email address is already registered
             if (await _context.Users.AnyAsync(u => u.Email == model.Email))
             {
-                ViewBag.Error = "Bu e-posta adresi ile zaten bir kayıt mevcut.";
+                ViewBag.Error = "An account with this email address already exists.";
                 return View(model);
             }
 
-            // Eğitmen (Instructor) seçildiyse özel doğrulamalar
+            // Performs specific validations if the Instructor role is selected
             if (model.Role == "Instructor")
             {
+                // Verifies that the email ends with the .edu.tr domain
                 if (!model.Email.EndsWith(".edu.tr", StringComparison.OrdinalIgnoreCase))
                 {
-                    ViewBag.Error = "Üniversiteli eğitmen başvuruları için .edu.tr uzantılı üniversite e-postası zorunludur.";
+                    ViewBag.Error = "A university email address ending with .edu.tr is required for university instructor applications.";
                     return View(model);
                 }
 
+                // Validates that university, department, and class year fields are not empty
                 if (string.IsNullOrWhiteSpace(University) || string.IsNullOrWhiteSpace(Department) || string.IsNullOrWhiteSpace(ClassYear))
                 {
-                    ViewBag.Error = "Eğitmen başvurusu için üniversite, bölüm ve sınıf bilgileri zorunludur.";
+                    ViewBag.Error = "University, department, and class year information are required for an instructor application.";
                     return View(model);
                 }
 
+                // Ensures that a student certificate file is uploaded
                 if (StudentDocument == null || StudentDocument.Length == 0)
                 {
-                    ViewBag.Error = "e-Devlet üzerinden alınan barkodlu öğrenci belgesi yüklenmelidir.";
+                    ViewBag.Error = "A barcoded student certificate obtained from e-Devlet must be uploaded.";
                     return View(model);
                 }
 
-                // Eğitmenler Admin onaylayana kadar Pending kalır
+                // Keeps instructor accounts in Pending status until an Admin approves them
                 model.ApprovalStatus = "Pending";
                 model.GradeLevel = null;
 
+                // Saves the new instructor user record to the database
                 _context.Users.Add(model);
                 await _context.SaveChangesAsync();
 
-                // Belgeyi wwwroot/uploads altına benzersiz isimle kaydet
+                // Saves the document under wwwroot/uploads with a unique file name
                 var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads");
                 Directory.CreateDirectory(uploadsFolder);
 
@@ -83,6 +91,7 @@ namespace StudyBuddy.Controllers
                     await StudentDocument.CopyToAsync(stream);
                 }
 
+                // Creates and saves the instructor profile details
                 var profile = new InstructorProfile
                 {
                     UserId = model.Id,
@@ -91,7 +100,7 @@ namespace StudyBuddy.Controllers
                     ClassYear = ClassYear,
                     Bio = Bio,
                     StrongSubjects = StrongSubjects,
-                    TeachingFormat = string.IsNullOrWhiteSpace(TeachingFormat) ? "Her İkisi" : TeachingFormat,
+                    TeachingFormat = string.IsNullOrWhiteSpace(TeachingFormat) ? "Both" : TeachingFormat,
                     StudentDocumentPath = "/uploads/" + uniqueFileName,
                     IsEmailVerified = true
                 };
@@ -99,62 +108,68 @@ namespace StudyBuddy.Controllers
                 _context.InstructorProfiles.Add(profile);
                 await _context.SaveChangesAsync();
 
-                TempData["Success"] = "Eğitmen başvurunuz alındı. e-Devlet öğrenci belgeniz Admin tarafından onaylandıktan sonra giriş yapabilirsiniz.";
+                TempData["Success"] = "Your instructor application has been received. You can log in after your e-Devlet student certificate is approved by an Admin.";
                 return RedirectToAction("Login");
             }
             else
             {
-                // Öğrenci (Student) kaydı doğrudan onaylanır
+                // Approves student registrations automatically
                 model.Role = "Student";
                 model.ApprovalStatus = "Approved";
 
+                // Validates that a grade level is selected for the student
                 if (string.IsNullOrWhiteSpace(model.GradeLevel))
                 {
-                    ViewBag.Error = "Öğrenci kaydı için Ortaokul veya Lise seçimi zorunludur.";
+                    ViewBag.Error = "Selecting Middle School or High School is required for student registration.";
                     return View(model);
                 }
 
+                // Saves the new student user record to the database
                 _context.Users.Add(model);
                 await _context.SaveChangesAsync();
 
-                TempData["Success"] = "Öğrenci kaydınız tamamlandı. Şimdi giriş yapabilirsiniz.";
+                TempData["Success"] = "Your student registration is complete. You can now log in.";
                 return RedirectToAction("Login");
             }
         }
 
-        // GİRİŞ EKRANI (GET)
+        // Displays the login page (GET)
         [HttpGet]
         public IActionResult Login()
         {
             return View();
         }
 
-        // GİRİŞ İŞLEMİ (POST)
+        // Processes the user login request (POST)
         [HttpPost]
         public async Task<IActionResult> Login(string email, string password)
         {
+            // Searches for a user matching the provided email and password
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == email && u.Password == password);
 
+            // Returns an error if no matching user exists
             if (user == null)
             {
-                ViewBag.Error = "E-posta adresi veya şifre hatalı.";
+                ViewBag.Error = "Invalid email address or password.";
                 return View();
             }
 
+            // Prevents login if the account is still awaiting Admin approval
             if (user.ApprovalStatus == "Pending")
             {
-                ViewBag.Error = "Hesabınız henüz Admin onayında. Öğrenci belgeniz incelendikten sonra giriş yapabilirsiniz.";
+                ViewBag.Error = "Your account is still pending Admin approval. You can log in after your student certificate is reviewed.";
                 return View();
             }
 
+            // Prevents login and displays the rejection reason if the application is rejected
             if (user.ApprovalStatus == "Rejected")
             {
-                ViewBag.Error = $"Başvurunuz reddedildi. Gerekçe: {user.RejectionReason ?? "Belirtilmedi"}";
+                ViewBag.Error = $"Your application has been rejected. Reason: {user.RejectionReason ?? "Not specified"}";
                 return View();
             }
 
-            // Oturum çerezi (Cookie) bilgilerini oluştur
+            // Creates the session cookie claims for the authenticated user
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -166,8 +181,10 @@ namespace StudyBuddy.Controllers
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
 
+            // Signs the user in using cookie authentication
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
+            // Redirects Admin users to the Admin panel and other users to the home page
             if (user.Role == "Admin")
             {
                 return RedirectToAction("Index", "Admin");
@@ -176,7 +193,7 @@ namespace StudyBuddy.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        // ÇIKIŞ İŞLEMİ (POST)
+        // Signs the current user out and redirects to the home page (POST)
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
@@ -184,7 +201,7 @@ namespace StudyBuddy.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        // YETKİSİZ ERİŞİM SAYFASI
+        // Displays the access denied page for unauthorized requests (GET)
         [HttpGet]
         public IActionResult AccessDenied()
         {

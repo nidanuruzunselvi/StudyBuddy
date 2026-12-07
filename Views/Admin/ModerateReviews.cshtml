@@ -1,27 +1,34 @@
+@* Binds the view to a collection of Review models *@
 @model IEnumerable<StudyBuddy.Models.Review>
 
 @{
+    // Sets the page title in ViewData
     ViewData["Title"] = "Audit of Student Evaluations";
 }
 
+<!-- Displays the page heading and a navigation button back to the Admin Panel -->
 <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
     <h2>Audit of Student Evaluations</h2>
     <a asp-action="Index" class="btn btn-outline-secondary">← Return to Admin Panel</a>
 </div>
 
+<!-- Displays a success alert message when a review is deleted -->
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
 }
 
+<!-- Renders the main card container for student evaluations -->
 <div class="card shadow-sm">
     <div class="card-body">
+        <!-- Displays an informational message when no reviews exist in the system -->
         @if (!Model.Any())
         {
             <p class="text-muted mb-0">There are no evaluations in the system yet..</p>
         }
         else
         {
+            <!-- Renders a responsive table listing all student reviews -->
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
@@ -36,15 +43,23 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <!-- Iterates through each review item in the model -->
                         @foreach (var review in Model)
                         {
                             <tr>
+                                <!-- Displays the full name of the student who submits the review -->
                                 <td>@review.Student?.FullName</td>
+                                <!-- Displays the full name of the evaluated instructor -->
                                 <td>@review.InstructorProfile?.User?.FullName</td>
+                                <!-- Displays the numeric rating badge out of 5 -->
                                 <td><span class="badge bg-warning text-dark">@review.Rating / 5</span></td>
+                                <!-- Displays the selected evaluation tags -->
                                 <td><small class="text-muted">@review.SelectedTags</small></td>
+                                <!-- Displays the written review comment -->
                                 <td>@review.Comment</td>
+                                <!-- Displays the formatted creation date of the review -->
                                 <td><small>@review.CreatedAt.ToString("dd.MM.yyyy")</small></td>
+                                <!-- Provides a confirmation form to delete the review -->
                                 <td>
                                     <form asp-action="DeleteReview" method="post" onsubmit="return confirm('Are you sure you want to delete this review?');">
                                         <input type="hidden" name="id" value="@review.Id" />

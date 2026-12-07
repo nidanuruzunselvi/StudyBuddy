@@ -1,41 +1,52 @@
 @{
-    ViewData["Title"] = "Branş ve Mekan Yönetimi";
+    // Sets the page title in ViewData
+    ViewData["Title"] = "Subject and Location Management";
+    // Retrieves the list of subjects from ViewBag or initializes an empty list
     var subjects = ViewBag.Subjects as List<StudyBuddy.Models.Subject> ?? new List<StudyBuddy.Models.Subject>();
+    // Retrieves the list of meeting place types from ViewBag or initializes an empty list
     var places = ViewBag.MeetingPlaceTypes as List<StudyBuddy.Models.MeetingPlaceType> ?? new List<StudyBuddy.Models.MeetingPlaceType>();
 }
 
+<!-- Displays the page heading and a navigation button back to the Admin Panel -->
 <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
     <h2>Subject and Meeting Place Types</h2>
     <a asp-action="Index" class="btn btn-outline-secondary">← Return to Admin Panel</a>
 </div>
 
+<!-- Displays a success alert message when an add or delete operation succeeds -->
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
 }
+<!-- Displays an error alert message when validation or deletion fails -->
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
+<!-- Organizes subject areas and meeting place types into two side-by-side columns -->
 <div class="row">
 
+    <!-- Displays the management card for academic subject areas -->
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm">
             <div class="card-header bg-primary text-white">
                 <h5 class="mb-0">Subject Areas</h5>
             </div>
             <div class="card-body">
+                <!-- Submits a new subject area name to the AddSubject POST action -->
                 <form asp-action="AddSubject" method="post" class="d-flex gap-2 mb-3">
                     <input type="text" name="name" class="form-control" placeholder="New subject area (e.g., Biology)" required />
                     <button type="submit" class="btn btn-primary">Add</button>
                 </form>
 
+                <!-- Lists all existing subject areas with delete buttons -->
                 <ul class="list-group">
                     @foreach (var subject in subjects)
                     {
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>@subject.Name</span>
+                            <!-- Submits a request to delete the selected subject area -->
                             <form asp-action="DeleteSubject" method="post" class="m-0">
                                 <input type="hidden" name="id" value="@subject.Id" />
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
@@ -47,22 +58,26 @@
         </div>
     </div>
 
+    <!-- Displays the management card for in-person meeting place types -->
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm">
             <div class="card-header bg-success text-white">
                 <h5 class="mb-0">In-Person Meeting Place Types</h5>
             </div>
             <div class="card-body">
+                <!-- Submits a new meeting place type name to the AddMeetingPlaceType POST action -->
                 <form asp-action="AddMeetingPlaceType" method="post" class="d-flex gap-2 mb-3">
                     <input type="text" name="name" class="form-control" placeholder="New meeting place type (e.g., City Study Center)" required />
                     <button type="submit" class="btn btn-success">Add</button>
                 </form>
 
+                <!-- Lists all existing meeting place types with delete buttons -->
                 <ul class="list-group">
                     @foreach (var place in places)
                     {
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>@place.Name</span>
+                            <!-- Submits a request to delete the selected meeting place type -->
                             <form asp-action="DeleteMeetingPlaceType" method="post" class="m-0">
                                 <input type="hidden" name="id" value="@place.Id" />
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

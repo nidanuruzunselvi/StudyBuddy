@@ -25,11 +25,11 @@
     <div class="mb-3">
         <label asp-for="Rating" class="form-label">Puan (1 - 5)</label>
         <select asp-for="Rating" class="form-select">
-            <option value="5">5 - Mükemmel</option>
-            <option value="4">4 - Çok İyi</option>
-            <option value="3">3 - İyi</option>
-            <option value="2">2 - Orta</option>
-            <option value="1">1 - Zayıf</option>
+            <option value="5">5 - Perfect</option>
+            <option value="4">4 - Very Good</option>
+            <option value="3">3 - Good</option>
+            <option value="2">2 - Average</option>
+            <option value="1">1 - Poor</option>
         </select>
         <span asp-validation-for="Rating" class="text-danger"></span>
     </div>
@@ -46,13 +46,13 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="Comment" class="form-label">Yorumunuz</label>
+        <label asp-for="Comment" class="form-label">Your Comment</label>
         <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Comment" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-primary">Değerlendirmeyi Kaydet</button>
-    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Geri Dön</a>
+    <button type="submit" class="btn btn-primary">Save Review</button>
+    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Back to Appointments</a>
 </form>
 
 @section Scripts {

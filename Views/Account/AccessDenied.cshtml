@@ -1,12 +1,18 @@
 @{
-    ViewData["Title"] = "Yetkisiz Erişim";
+    // Sets the page title in ViewData
+    ViewData["Title"] = "Unauthorized Access";
 }
 
+<!-- Centers the unauthorized access message horizontally on the page -->
 <div class="row justify-content-center mt-5">
     <div class="col-md-6 text-center">
+        <!-- Displays a warning alert box for restricted access -->
         <div class="alert alert-warning p-4 shadow-sm">
+            <!-- Shows the unauthorized access heading -->
             <h3 class="text-danger">Unauthorized Access</h3>
+            <!-- Informs the user that they do not have permission to view this page -->
             <p class="mt-2">You are not authorized to view this page.</p>
+            <!-- Provides a button that navigates back to the home page -->
             <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">Return to Home</a>
         </div>
     </div>

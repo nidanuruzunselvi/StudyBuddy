@@ -1,46 +1,61 @@
+@* Binds the view to a list of Schedule models *@
 @model List<StudyBuddy.Models.Schedule>
 @{
+    // Sets the page title in ViewData
     ViewData["Title"] = "My Availability Calendar";
+    // Retrieves the instructor's approval status from ViewBag
     bool isApproved = ViewBag.IsApproved ?? false;
 }
 
+<!-- Wraps the availability calendar content inside a padded container -->
 <div class="container py-4">
+    <!-- Displays the main page heading -->
     <h2 class="mb-4 fw-semibold" style="color: #3b5978;">My Availability Calendar</h2>
 
+    <!-- Displays a success alert message when a schedule slot is added or deleted -->
     @if (TempData["Success"] != null)
     {
         <div class="alert alert-success border-0 shadow-sm">@TempData["Success"]</div>
     }
+    <!-- Displays an error alert message when validation or deletion fails -->
     @if (TempData["Error"] != null)
     {
         <div class="alert alert-danger border-0 shadow-sm">@TempData["Error"]</div>
     }
 
+    <!-- Checks whether the instructor account is approved before showing the creation form -->
     @if (!isApproved)
     {
+        <!-- Informs unapproved instructors that they cannot add availability slots yet -->
         <div class="alert alert-info border-0 shadow-sm">
             You cannot add new availability hours because your account is still awaiting admin approval.
         </div>
     }
     else
     {
+        <!-- Renders the form card for adding a new availability time slot -->
         <div class="card border-0 shadow-sm mb-4" style="background-color: #f4f8fb;">
             <div class="card-body p-4">
                 <h5 class="card-title mb-3" style="color: #3b5978;">Add New Availability Hour</h5>
+                <!-- Submits the new availability slot details to the Create POST action -->
                 <form asp-action="Create" method="post" class="row g-3 align-items-end">
                     @Html.AntiForgeryToken()
+                    <!-- Collects the available date starting from today -->
                     <div class="col-md-3">
                         <label class="form-label">Date</label>
                         <input type="date" name="availableDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                     </div>
+                    <!-- Collects the start time of the availability slot -->
                     <div class="col-md-2">
                         <label class="form-label">Start Time</label>
                         <input type="time" name="startTime" class="form-control" required />
                     </div>
+                    <!-- Collects the end time of the availability slot -->
                     <div class="col-md-2">
                         <label class="form-label">End Time</label>
                         <input type="time" name="endTime" class="form-control" required />
                     </div>
+                    <!-- Selects the preferred delivery format for the time slot -->
                     <div class="col-md-3">
                         <label class="form-label">Subject Format</label>
                         <select name="format" class="form-select">
@@ -49,6 +64,7 @@
                             <option value="Her İkisi">Both</option>
                         </select>
                     </div>
+                    <!-- Submits the availability creation form -->
                     <div class="col-md-2">
                         <button type="submit" class="btn w-100 text-white" style="background-color: #5b9bd5;">Add</button>
                     </div>
@@ -57,14 +73,17 @@
         </div>
     }
 
+    <!-- Displays the list of existing availability time slots -->
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
+            <!-- Shows a placeholder message if the instructor has no availability slots -->
             @if (!Model.Any())
             {
                 <p class="text-muted text-center py-4 mb-0">You don't have any availability slots added yet.</p>
             }
             else
             {
+                <!-- Renders a responsive table of all availability slots -->
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead style="background-color: #eef4f9;">
@@ -77,22 +96,28 @@
                             </tr>
                         </thead>
                         <tbody>
+                            <!-- Iterates through each schedule item in the model -->
                             @foreach (var item in Model)
                             {
                                 <tr>
+                                    <!-- Displays the formatted date of the availability slot -->
                                     <td class="ps-4">@item.AvailableDate.ToString("dd.MM.yyyy")</td>
+                                    <!-- Displays the start and end time range -->
                                     <td>@item.StartTime - @item.EndTime</td>
+                                    <!-- Displays the lesson delivery format -->
                                     <td>@item.Format</td>
+                                    <!-- Displays whether the slot is booked or available -->
                                     <td>
                                         @if (item.IsBooked)
                                         {
-                                            <span class="badge rounded-pill" style="background-color: #f2a6b3; color: #5c1d2a;">Dolu</span>
+                                            <span class="badge rounded-pill" style="background-color: #f2a6b3; color: #5c1d2a;">Booked</span>
                                         }
                                         else
                                         {
-                                            <span class="badge rounded-pill" style="background-color: #a8e0d8; color: #19534c;">Müsait</span>
+                                            <span class="badge rounded-pill" style="background-color: #a8e0d8; color: #19534c;">Available</span>
                                         }
                                     </td>
+                                    <!-- Provides a delete button if the slot is not yet booked -->
                                     <td class="text-end pe-4">
                                         @if (!item.IsBooked)
                                         {

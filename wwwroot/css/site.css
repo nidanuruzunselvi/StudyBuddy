@@ -29,7 +29,6 @@ body > main {
     flex: 1 0 auto;
 }
 
-/* Üst Menü (Navbar) */
 .navbar {
     background: rgba(255, 255, 255, 0.92) !important;
     backdrop-filter: blur(10px);
@@ -82,7 +81,6 @@ body > main {
     filter: brightness(0.3);
 }
 
-/* Butonlar */
 .btn {
     border-radius: 10px;
     font-weight: 500;
@@ -109,7 +107,6 @@ body > main {
     padding: 0.4rem 1.2rem;
 }
 
-/* Kartlar ve Formlar (Giriş / Kayıt / Paneller) */
 .card {
     border: 1px solid var(--sb-border) !important;
     border-radius: 16px !important;
@@ -192,8 +189,6 @@ a:hover {
     transform: translateY(-2px);
 }
   
-
-/* Ana Sayfa Bileşenleri */
 .hero-box {
     background: linear-gradient(135deg, #e7f4fb 0%, #e4f6ef 100%);
     border: 1px solid #d5ebe4;

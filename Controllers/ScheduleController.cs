@@ -7,6 +7,7 @@ using StudyBuddy.Models;
 
 namespace StudyBuddy.Controllers
 {
+    // Manages instructor availability schedules
     [Authorize(Roles = "Instructor")]
     public class ScheduleController : Controller
     {
@@ -17,6 +18,7 @@ namespace StudyBuddy.Controllers
             _context = context;
         }
 
+        // Gets the profile of the currently logged-in instructor
         private async Task<InstructorProfile?> GetCurrentInstructorProfileAsync()
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -28,12 +30,13 @@ namespace StudyBuddy.Controllers
                 .FirstOrDefaultAsync(p => p.UserId == userId);
         }
 
+        // Lists all availability slots for the logged-in instructor
         public async Task<IActionResult> Index()
         {
             var profile = await GetCurrentInstructorProfileAsync();
             if (profile == null)
             {
-                TempData["Error"] = "Önce eğitmen profilini oluşturman gerekiyor.";
+                TempData["Error"] = "You need to create your instructor profile first.";
                 return RedirectToAction("EditProfile", "Course");
             }
 
@@ -48,6 +51,7 @@ namespace StudyBuddy.Controllers
             return View(schedules);
         }
 
+        // Validates and adds a new availability slot for approved instructors
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DateTime availableDate, string startTime, string endTime, string format)
@@ -55,13 +59,14 @@ namespace StudyBuddy.Controllers
             var profile = await GetCurrentInstructorProfileAsync();
             if (profile == null || profile.User?.ApprovalStatus != "Approved")
             {
-                TempData["Error"] = "Müsaitlik eklemek için hesabının admin tarafından onaylanması gerekiyor.";
+                TempData["Error"] = "Your account must be approved by an administrator before you can add availability.";
                 return RedirectToAction(nameof(Index));
             }
 
+            // Prevent past dates or empty time fields
             if (availableDate.Date < DateTime.Today || string.IsNullOrWhiteSpace(startTime) || string.IsNullOrWhiteSpace(endTime))
             {
-                TempData["Error"] = "Lütfen geçerli bir tarih ve saat aralığı gir.";
+                TempData["Error"] = "Please enter a valid date and time range.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -78,10 +83,11 @@ namespace StudyBuddy.Controllers
             _context.Schedules.Add(schedule);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Müsaitlik slotu eklendi.";
+            TempData["Success"] = "Availability slot has been added.";
             return RedirectToAction(nameof(Index));
         }
 
+        // Deletes an unbooked availability slot owned by the instructor
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
@@ -96,16 +102,17 @@ namespace StudyBuddy.Controllers
             if (schedule == null)
                 return NotFound();
 
+            // Prevent deleting a slot that is already booked
             if (schedule.IsBooked)
             {
-                TempData["Error"] = "Randevu alınmış bir saat slotunu silemezsin.";
+                TempData["Error"] = "You cannot delete a time slot that has already been booked.";
                 return RedirectToAction(nameof(Index));
             }
 
             _context.Schedules.Remove(schedule);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Müsaitlik slotu silindi.";
+            TempData["Success"] = "Availability slot has been deleted.";
             return RedirectToAction(nameof(Index));
         }
     }

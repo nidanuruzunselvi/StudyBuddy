@@ -8,6 +8,7 @@ using StudyBuddy.Models;
 
 namespace StudyBuddy.Controllers
 {
+    // Handles course listings, filtering, and instructor profile management
     public class CourseController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -17,6 +18,7 @@ namespace StudyBuddy.Controllers
             _context = context;
         }
 
+        // Gets the profile of the currently logged-in instructor
         private async Task<InstructorProfile?> GetCurrentInstructorProfileAsync()
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -28,6 +30,7 @@ namespace StudyBuddy.Controllers
                 .FirstOrDefaultAsync(p => p.UserId == userId);
         }
 
+        // Lists active courses from approved instructors with search and filter options
         public async Task<IActionResult> Index(int? subjectId, string? educationLevel, string? deliveryFormat, string? city, string? search)
         {
             var query = _context.Courses
@@ -37,6 +40,7 @@ namespace StudyBuddy.Controllers
                 .Where(c => c.IsActive && c.InstructorProfile!.User!.ApprovalStatus == "Approved")
                 .AsQueryable();
 
+            // Apply selected filters
             if (subjectId.HasValue)
                 query = query.Where(c => c.SubjectId == subjectId.Value);
 
@@ -44,7 +48,7 @@ namespace StudyBuddy.Controllers
                 query = query.Where(c => c.EducationLevel == educationLevel);
 
             if (!string.IsNullOrWhiteSpace(deliveryFormat))
-                query = query.Where(c => c.DeliveryFormat == deliveryFormat || c.DeliveryFormat == "Her İkisi");
+                query = query.Where(c => c.DeliveryFormat == deliveryFormat || c.DeliveryFormat == "Both");
 
             if (!string.IsNullOrWhiteSpace(city))
                 query = query.Where(c => c.InstructorProfile!.User!.City != null &&
@@ -58,12 +62,14 @@ namespace StudyBuddy.Controllers
                                          c.InstructorProfile!.User!.FullName.ToLower().Contains(term));
             }
 
+            // Send subjects and selected filter values to the view
             ViewBag.Subjects = new SelectList(await _context.Subjects.OrderBy(s => s.Name).ToListAsync(), "Id", "Name", subjectId);
             ViewBag.SelectedEducationLevel = educationLevel;
             ViewBag.SelectedDeliveryFormat = deliveryFormat;
             ViewBag.SelectedCity = city;
             ViewBag.Search = search;
 
+            // Sort courses by highest instructor rating
             var courses = await query
                 .OrderByDescending(c => c.InstructorProfile!.AverageRating)
                 .ToListAsync();
@@ -71,6 +77,7 @@ namespace StudyBuddy.Controllers
             return View(courses);
         }
 
+        // Shows course details, available schedules, and student reviews
         public async Task<IActionResult> Details(int id)
         {
             var course = await _context.Courses
@@ -87,12 +94,14 @@ namespace StudyBuddy.Controllers
             if (course == null)
                 return NotFound();
 
+            // Get upcoming and unbooked schedule slots
             ViewBag.AvailableSchedules = course.InstructorProfile?.Schedules
                 .Where(s => !s.IsBooked && s.AvailableDate.Date >= DateTime.Today)
                 .OrderBy(s => s.AvailableDate)
                 .ThenBy(s => s.StartTime)
                 .ToList() ?? new List<Schedule>();
 
+            // Check if the logged-in student favorited this instructor
             bool isFavorited = false;
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (int.TryParse(userIdStr, out int userId) && User.IsInRole("Student"))
@@ -105,6 +114,7 @@ namespace StudyBuddy.Controllers
             return View(course);
         }
 
+        // Opens the instructor profile edit page
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> EditProfile()
         {
@@ -115,6 +125,7 @@ namespace StudyBuddy.Controllers
             return View(profile);
         }
 
+        // Creates a new instructor profile or updates the existing one
         [HttpPost]
         [Authorize(Roles = "Instructor")]
         [ValidateAntiForgeryToken]
@@ -145,17 +156,18 @@ namespace StudyBuddy.Controllers
             }
 
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Eğitmen profilin güncellendi.";
+            TempData["Success"] = "Your instructor profile has been updated.";
             return RedirectToAction(nameof(EditProfile));
         }
 
+        // Lists all courses created by the logged-in instructor
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> MyCourses()
         {
             var profile = await GetCurrentInstructorProfileAsync();
             if (profile == null)
             {
-                TempData["Error"] = "Önce eğitmen profilini doldurman gerekiyor.";
+                TempData["Error"] = "First, you need to fill out your instructor profile.";
                 return RedirectToAction(nameof(EditProfile));
             }
 
@@ -170,19 +182,20 @@ namespace StudyBuddy.Controllers
             return View(courses);
         }
 
+        // Shows the create course form (only for approved instructors)
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> Create()
         {
             var profile = await GetCurrentInstructorProfileAsync();
             if (profile == null)
             {
-                TempData["Error"] = "Ders açmadan önce profilini oluşturmalısın.";
+                TempData["Error"] = "You must create your profile before you can open a class.";
                 return RedirectToAction(nameof(EditProfile));
             }
 
             if (profile.User?.ApprovalStatus != "Approved")
             {
-                TempData["Error"] = "Ders ilanı açabilmek için hesabının admin tarafından onaylanması gerekiyor.";
+                TempData["Error"] = "To be able to post a course, your account must be approved by an administrator.";
                 return RedirectToAction(nameof(MyCourses));
             }
 
@@ -190,6 +203,7 @@ namespace StudyBuddy.Controllers
             return View();
         }
 
+        // Validates and saves a new course to the database
         [HttpPost]
         [Authorize(Roles = "Instructor")]
         [ValidateAntiForgeryToken]
@@ -198,7 +212,7 @@ namespace StudyBuddy.Controllers
             var profile = await GetCurrentInstructorProfileAsync();
             if (profile == null || profile.User?.ApprovalStatus != "Approved")
             {
-                TempData["Error"] = "Hesabın henüz onaylanmadığı için ilan oluşturamazsın.";
+                TempData["Error"] = "You cannot create a listing because your account has not yet been approved.";
                 return RedirectToAction(nameof(MyCourses));
             }
 
@@ -214,10 +228,11 @@ namespace StudyBuddy.Controllers
             _context.Courses.Add(course);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Ders ilanın yayınlandı.";
+            TempData["Success"] = "The course announcement has been published.";
             return RedirectToAction(nameof(MyCourses));
         }
 
+        // Opens the edit page for a course owned by the instructor
         [Authorize(Roles = "Instructor")]
         public async Task<IActionResult> Edit(int id)
         {
@@ -235,6 +250,7 @@ namespace StudyBuddy.Controllers
             return View(course);
         }
 
+        // Updates the course information in the database
         [HttpPost]
         [Authorize(Roles = "Instructor")]
         [ValidateAntiForgeryToken]
@@ -265,10 +281,11 @@ namespace StudyBuddy.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "Ders ilanı güncellendi.";
+            TempData["Success"] = "The course announcement has been updated.";
             return RedirectToAction(nameof(MyCourses));
         }
 
+        // Switches the course status between active and inactive
         [HttpPost]
         [Authorize(Roles = "Instructor")]
         [ValidateAntiForgeryToken]
@@ -287,7 +304,7 @@ namespace StudyBuddy.Controllers
             course.IsActive = !course.IsActive;
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = course.IsActive ? "İlan tekrar yayına alındı." : "İlan pasife alındı.";
+            TempData["Success"] = course.IsActive ? "The listing has been republished." : "The listing has been set to inactive.";
             return RedirectToAction(nameof(MyCourses));
         }
     }

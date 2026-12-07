@@ -4,7 +4,9 @@
     bool isApproved = ViewBag.IsApproved ?? false;
 }
 
+<!-- Instructor's course announcements management page -->
 <div class="container py-4">
+    <!-- Page header and new course button -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-semibold mb-0" style="color: #3b5978;">Course Announcements</h2>
         @if (isApproved)
@@ -13,6 +15,7 @@
         }
     </div>
 
+    <!-- Success, error, and approval status alert messages -->
     @if (TempData["Success"] != null)
     {
         <div class="alert alert-success border-0 shadow-sm">@TempData["Success"]</div>
@@ -31,12 +34,14 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
+            <!-- Empty state message when no courses exist -->
             @if (!Model.Any())
             {
                 <p class="text-muted text-center py-4 mb-0">You haven't created any course announcements yet.</p>
             }
             else
             {
+                <!-- Table listing instructor's courses and action buttons -->
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead style="background-color: #eef4f9;">

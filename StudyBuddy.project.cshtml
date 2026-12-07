@@ -1,14 +1,16 @@
 @model IEnumerable<StudyBuddy.Models.Review>
 
 @{
-    ViewData["Title"] = "Yorum Denetimi";
+    ViewData["Title"] = "Review Moderation";
 }
 
+<!-- Page header and back button to admin panel -->
 <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
-    <h2>Öğrenci Değerlendirmeleri Denetimi</h2>
-    <a asp-action="Index" class="btn btn-outline-secondary">← Admin Paneline Dön</a>
+    <h2>Student Reviews Moderation</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">← Back to Admin Panel</a>
 </div>
 
+<!-- Success notification message -->
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
@@ -16,23 +18,25 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
+        <!-- Empty state message when no reviews exist -->
         @if (!Model.Any())
         {
-            <p class="text-muted mb-0">Sistemde henüz yapılmış bir değerlendirme bulunmuyor.</p>
+            <p class="text-muted mb-0">There are no reviews submitted in the system yet.</p>
         }
         else
         {
+            <!-- Table listing all student reviews with delete option -->
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th>Öğrenci</th>
-                            <th>Eğitmen</th>
-                            <th>Puan</th>
-                            <th>Etiketler</th>
-                            <th>Yorum</th>
-                            <th>Tarih</th>
-                            <th>İşlem</th>
+                            <th>Student</th>
+                            <th>Instructor</th>
+                            <th>Rating</th>
+                            <th>Tags</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -46,9 +50,10 @@
                                 <td>@review.Comment</td>
                                 <td><small>@review.CreatedAt.ToString("dd.MM.yyyy")</small></td>
                                 <td>
-                                    <form asp-action="DeleteReview" method="post" onsubmit="return confirm('Bu yorumu kaldırmak istediğinize emin misiniz?');">
+                                    <!-- Form to remove a review with confirmation prompt -->
+                                    <form asp-action="DeleteReview" method="post" onsubmit="return confirm('Are you sure you want to remove this review?');">
                                         <input type="hidden" name="id" value="@review.Id" />
-                                        <button type="submit" class="btn btn-sm btn-danger">Kaldır</button>
+                                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
                                     </form>
                                 </td>
                             </tr>

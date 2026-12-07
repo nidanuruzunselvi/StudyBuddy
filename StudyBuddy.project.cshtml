@@ -1,0 +1,61 @@
+@model IEnumerable<StudyBuddy.Models.Review>
+
+@{
+    ViewData["Title"] = "Yorum Denetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+    <h2>Öğrenci Değerlendirmeleri Denetimi</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">← Admin Paneline Dön</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">Sistemde henüz yapılmış bir değerlendirme bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Öğrenci</th>
+                            <th>Eğitmen</th>
+                            <th>Puan</th>
+                            <th>Etiketler</th>
+                            <th>Yorum</th>
+                            <th>Tarih</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var review in Model)
+                        {
+                            <tr>
+                                <td>@review.Student?.FullName</td>
+                                <td>@review.InstructorProfile?.User?.FullName</td>
+                                <td><span class="badge bg-warning text-dark">@review.Rating / 5</span></td>
+                                <td><small class="text-muted">@review.SelectedTags</small></td>
+                                <td>@review.Comment</td>
+                                <td><small>@review.CreatedAt.ToString("dd.MM.yyyy")</small></td>
+                                <td>
+                                    <form asp-action="DeleteReview" method="post" onsubmit="return confirm('Bu yorumu kaldırmak istediğinize emin misiniz?');">
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Kaldır</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

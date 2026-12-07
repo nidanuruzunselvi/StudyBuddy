@@ -1,51 +1,51 @@
 @model StudyBuddy.Models.Course
 @{
-    ViewData["Title"] = "Yeni Ders İlanı";
+    ViewData["Title"] = "New Course Announcement";
 }
 
 <div class="container py-4" style="max-width: 720px;">
-    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Yeni Ders İlanı Oluştur</h2>
+    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">New Course Announcement</h2>
 
     <div class="card border-0 shadow-sm p-4" style="background-color: #f4f8fb; border-radius: 14px;">
         <form asp-action="Create" method="post">
             @Html.AntiForgeryToken()
 
             <div class="mb-3">
-                <label asp-for="SubjectId" class="form-label">Branş</label>
+                <label asp-for="SubjectId" class="form-label">Subject</label>
                 <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select"></select>
                 <span asp-validation-for="SubjectId" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Title" class="form-label">Ders Başlığı</label>
-                <input asp-for="Title" class="form-control" placeholder="Örn: LGS Matematik Konu Anlatımı ve Soru Çözümü" />
+                <label asp-for="Title" class="form-label">Course Title</label>
+                <input asp-for="Title" class="form-control" placeholder="e.g., LGS Mathematics Lecture and Problem Solving" />
                 <span asp-validation-for="Title" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Description" class="form-label">Açıklama</label>
-                <textarea asp-for="Description" rows="4" class="form-control" placeholder="Dersin işleyişi, hedeflenen sınavlar ve içerikten bahset..."></textarea>
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" rows="4" class="form-control" placeholder="Course details, target exams, and content overview..."></textarea>
                 <span asp-validation-for="Description" class="text-danger small"></span>
             </div>
 
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
-                    <label asp-for="EducationLevel" class="form-label">Seviye</label>
+                    <label asp-for="EducationLevel" class="form-label">Education Level</label>
                     <select asp-for="EducationLevel" class="form-select">
-                        <option value="Ortaokul">Ortaokul</option>
-                        <option value="Lise">Lise</option>
+                        <option value="Middle School">Middle School</option>
+                        <option value="High School">High School</option>
                     </select>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="DeliveryFormat" class="form-label">Format</label>
                     <select asp-for="DeliveryFormat" class="form-select">
                         <option value="Online">Online</option>
-                        <option value="Yüz Yüze">Yüz Yüze</option>
-                        <option value="Her İkisi">Her İkisi</option>
+                        <option value="Face-to-Face">Face-to-Face</option>
+                        <option value="Both">Both</option>
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label asp-for="HourlyRate" class="form-label">Saatlik Ücret (TL)</label>
+                    <label asp-for="HourlyRate" class="form-label">Hourly Rate (TL)</label>
                     <input asp-for="HourlyRate" type="number" class="form-control" />
                     <span asp-validation-for="HourlyRate" class="text-danger small"></span>
                 </div>

@@ -5,8 +5,8 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
-    <h2>Branş ve Güvenli Buluşma Mekanları</h2>
-    <a asp-action="Index" class="btn btn-outline-secondary">← Admin Paneline Dön</a>
+    <h2>Subject and Meeting Place Types</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">← Return to Admin Panel</a>
 </div>
 
 @if (TempData["Success"] != null)
@@ -19,16 +19,16 @@
 }
 
 <div class="row">
-    <!-- Sol Sütun: Ders Branşları -->
+
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Ders Branşları</h5>
+                <h5 class="mb-0">Subject Areas</h5>
             </div>
             <div class="card-body">
                 <form asp-action="AddSubject" method="post" class="d-flex gap-2 mb-3">
-                    <input type="text" name="name" class="form-control" placeholder="Yeni branş (Örn: Biyoloji)" required />
-                    <button type="submit" class="btn btn-primary">Ekle</button>
+                    <input type="text" name="name" class="form-control" placeholder="New subject area (e.g., Biology)" required />
+                    <button type="submit" class="btn btn-primary">Add</button>
                 </form>
 
                 <ul class="list-group">
@@ -38,7 +38,7 @@
                             <span>@subject.Name</span>
                             <form asp-action="DeleteSubject" method="post" class="m-0">
                                 <input type="hidden" name="id" value="@subject.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                         </li>
                     }
@@ -47,16 +47,15 @@
         </div>
     </div>
 
-    <!-- Sağ Sütun: Güvenli Buluşma Mekan Tipleri -->
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm">
             <div class="card-header bg-success text-white">
-                <h5 class="mb-0">Yüz Yüze Buluşma Mekan Tipleri</h5>
+                <h5 class="mb-0">In-Person Meeting Place Types</h5>
             </div>
             <div class="card-body">
                 <form asp-action="AddMeetingPlaceType" method="post" class="d-flex gap-2 mb-3">
-                    <input type="text" name="name" class="form-control" placeholder="Yeni mekan tipi (Örn: Belediye Etüt Merkezi)" required />
-                    <button type="submit" class="btn btn-success">Ekle</button>
+                    <input type="text" name="name" class="form-control" placeholder="New meeting place type (e.g., City Study Center)" required />
+                    <button type="submit" class="btn btn-success">Add</button>
                 </form>
 
                 <ul class="list-group">
@@ -66,7 +65,7 @@
                             <span>@place.Name</span>
                             <form asp-action="DeleteMeetingPlaceType" method="post" class="m-0">
                                 <input type="hidden" name="id" value="@place.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                         </li>
                     }

@@ -6,7 +6,7 @@
 }
 
 <div class="container py-4">
-    <a asp-action="Index" class="btn btn-sm btn-outline-secondary mb-3">← Derslere Dön</a>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary mb-3">← Return to Lessons</a>
 
     <div class="row g-4">
         <div class="col-lg-8">
@@ -24,10 +24,10 @@
             </div>
 
             <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 14px;">
-                <h5 class="fw-semibold mb-3" style="color: #3b5978;">Müsait Saatler</h5>
+                <h5 class="fw-semibold mb-3" style="color: #3b5978;">Available Hours</h5>
                 @if (!availableSchedules.Any())
                 {
-                    <p class="text-muted mb-0">Şu an bu eğitmen için uygun saat bulunmuyor.</p>
+                    <p class="text-muted mb-0">No available hours at the moment for this instructor.</p>
                 }
                 else
                 {
@@ -43,7 +43,7 @@
                                 @if (User.IsInRole("Student"))
                                 {
                                     <a asp-controller="Appointment" asp-action="Create" asp-route-courseId="@Model.Id" asp-route-scheduleId="@slot.Id"
-                                       class="btn btn-sm text-white" style="background-color: #5b9bd5;">Randevu Al</a>
+                                       class="btn btn-sm text-white" style="background-color: #5b9bd5;">Make an appointment</a>
                                 }
                             </div>
                         }
@@ -52,10 +52,10 @@
             </div>
 
             <div class="card border-0 shadow-sm p-4" style="border-radius: 14px;">
-                <h5 class="fw-semibold mb-3" style="color: #3b5978;">Öğrenci Değerlendirmeleri</h5>
+                <h5 class="fw-semibold mb-3" style="color: #3b5978;">Student Reviews</h5>
                 @if (Model.InstructorProfile?.Reviews == null || !Model.InstructorProfile.Reviews.Any())
                 {
-                    <p class="text-muted mb-0">Henüz değerlendirme yapılmamış.</p>
+                    <p class="text-muted mb-0">No reviews yet.</p>
                 }
                 else
                 {
@@ -85,7 +85,7 @@
 
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm p-4" style="background-color: #f4f8fb; border-radius: 14px;">
-                <h5 class="fw-semibold mb-3" style="color: #3b5978;">Eğitmen Hakkında</h5>
+                <h5 class="fw-semibold mb-3" style="color: #3b5978;">About the Instructor</h5>
                 <h6 class="fw-bold mb-1">@Model.InstructorProfile?.User?.FullName</h6>
                 <p class="text-muted small mb-2">
                     @Model.InstructorProfile?.University<br />
@@ -93,11 +93,11 @@
                 </p>
                 @if (!string.IsNullOrWhiteSpace(Model.InstructorProfile?.User?.City))
                 {
-                    <p class="small mb-2"><strong>Konum:</strong> @Model.InstructorProfile.User.City / @Model.InstructorProfile.User.District</p>
+                    <p class="small mb-2"><strong>Location:</strong> @Model.InstructorProfile.User.City / @Model.InstructorProfile.User.District</p>
                 }
                 <p class="small mb-2">
-                    <strong>Puan:</strong> ★ @Model.InstructorProfile?.AverageRating.ToString("0.0")
-                    <span class="text-muted">(@Model.InstructorProfile?.CompletedLessonsCount ders)</span>
+                    <strong>Rating:</strong> ★ @Model.InstructorProfile?.AverageRating.ToString("0.0")
+                    <span class="text-muted">(@Model.InstructorProfile?.CompletedLessonsCount lessons)</span>
                 </p>
                 @if (!string.IsNullOrWhiteSpace(Model.InstructorProfile?.Bio))
                 {
@@ -111,7 +111,7 @@
                         <input type="hidden" name="instructorProfileId" value="@Model.InstructorProfileId" />
                         <input type="hidden" name="returnCourseId" value="@Model.Id" />
                         <button type="submit" class="btn btn-sm w-100" style="background-color: @(isFavorited ? "#f2a6b3" : "#ffffff"); color: #5c1d2a; border: 1px solid #f2a6b3;">
-                            @(isFavorited ? "♥ Favorilerden Çıkar" : "♡ Favorilere Ekle")
+                            @(isFavorited ? "♥ Remove from Favorites" : "♡ Add to Favorites")
                         </button>
                     </form>
                 }

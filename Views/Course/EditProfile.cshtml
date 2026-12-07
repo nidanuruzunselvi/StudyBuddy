@@ -1,10 +1,10 @@
 @model StudyBuddy.Models.InstructorProfile
 @{
-    ViewData["Title"] = "Eğitmen Profilim";
+    ViewData["Title"] = "My Instructor Profile";
 }
 
 <div class="container py-4" style="max-width: 720px;">
-    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">Eğitmen Profilim</h2>
+    <h2 class="mb-4 fw-semibold" style="color: #3b5978;">My Instructor Profile</h2>
 
     @if (TempData["Success"] != null)
     {
@@ -20,44 +20,44 @@
             @Html.AntiForgeryToken()
 
             <div class="mb-3">
-                <label asp-for="University" class="form-label">Üniversite</label>
-                <input asp-for="University" class="form-control" placeholder="Örn: Sakarya Üniversitesi" />
+                <label asp-for="University" class="form-label">University</label>
+                <input asp-for="University" class="form-control" placeholder="e.g., Sakarya University" />
                 <span asp-validation-for="University" class="text-danger small"></span>
             </div>
 
             <div class="row g-3 mb-3">
                 <div class="col-md-8">
-                    <label asp-for="Department" class="form-label">Bölüm</label>
-                    <input asp-for="Department" class="form-control" placeholder="Örn: Yazılım Mühendisliği" />
+                    <label asp-for="Department" class="form-label">Department</label>
+                    <input asp-for="Department" class="form-control" placeholder="e.g., Computer Engineering" />
                     <span asp-validation-for="Department" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
-                    <label asp-for="ClassYear" class="form-label">Sınıf</label>
-                    <input asp-for="ClassYear" class="form-control" placeholder="Örn: 2. Sınıf" />
+                    <label asp-for="ClassYear" class="form-label">Class Year</label>
+                    <input asp-for="ClassYear" class="form-control" placeholder="e.g., 2nd Year" />
                     <span asp-validation-for="ClassYear" class="text-danger small"></span>
                 </div>
             </div>
 
             <div class="mb-3">
-                <label asp-for="StrongSubjects" class="form-label">Güçlü Olduğun Alanlar</label>
-                <input asp-for="StrongSubjects" class="form-control" placeholder="Örn: TYT Matematik, Geometri, İngilizce" />
+                <label asp-for="StrongSubjects" class="form-label">Strong Subjects</label>
+                <input asp-for="StrongSubjects" class="form-control" placeholder="e.g., TYT Math, Geometry, English" />
             </div>
 
             <div class="mb-3">
-                <label asp-for="TeachingFormat" class="form-label">Ders Verme Tercihi</label>
+                <label asp-for="TeachingFormat" class="form-label">Teaching Format</label>
                 <select asp-for="TeachingFormat" class="form-select">
                     <option value="Online">Online</option>
-                    <option value="Yüz Yüze">Yüz Yüze</option>
-                    <option value="Her İkisi">Her İkisi</option>
+                    <option value="Face to Face">Face to Face</option>
+                    <option value="Both">Both</option>
                 </select>
             </div>
 
             <div class="mb-4">
-                <label asp-for="Bio" class="form-label">Kısa Tanıtım</label>
-                <textarea asp-for="Bio" rows="4" class="form-control" placeholder="Öğrencilere kendinden ve ders anlatma tarzından bahset..."></textarea>
+                <label asp-for="Bio" class="form-label">Short Biography</label>
+                <textarea asp-for="Bio" rows="4" class="form-control" placeholder="Tell students about yourself and your teaching style..."></textarea>
             </div>
 
-            <button type="submit" class="btn text-white px-4" style="background-color: #5b9bd5;">Profili Kaydet</button>
+            <button type="submit" class="btn text-white px-4" style="background-color: #5b9bd5;">Save Profile</button>
         </form>
     </div>
 </div>

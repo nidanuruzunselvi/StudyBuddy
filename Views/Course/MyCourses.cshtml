@@ -1,15 +1,15 @@
 @model List<StudyBuddy.Models.Course>
 @{
-    ViewData["Title"] = "Ders İlanlarım";
+    ViewData["Title"] = "Course Announcements";
     bool isApproved = ViewBag.IsApproved ?? false;
 }
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-semibold mb-0" style="color: #3b5978;">Ders İlanlarım</h2>
+        <h2 class="fw-semibold mb-0" style="color: #3b5978;">Course Announcements</h2>
         @if (isApproved)
         {
-            <a asp-action="Create" class="btn text-white" style="background-color: #5b9bd5;">+ Yeni Ders İlanı</a>
+            <a asp-action="Create" class="btn text-white" style="background-color: #5b9bd5;">+ New Course Announcement</a>
         }
     </div>
 
@@ -25,7 +25,7 @@
     @if (!isApproved)
     {
         <div class="alert alert-info border-0 shadow-sm">
-            Hesabın admin onayında. Onaylandıktan sonra ders ilanı açabilirsin.
+            Your instructor application is still under review. You cannot create or manage course announcements until your application is approved.
         </div>
     }
 
@@ -33,7 +33,7 @@
         <div class="card-body p-0">
             @if (!Model.Any())
             {
-                <p class="text-muted text-center py-4 mb-0">Henüz açtığın bir ders ilanı yok.</p>
+                <p class="text-muted text-center py-4 mb-0">You haven't created any course announcements yet.</p>
             }
             else
             {
@@ -41,13 +41,13 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead style="background-color: #eef4f9;">
                             <tr>
-                                <th class="ps-4">Başlık</th>
-                                <th>Branş</th>
-                                <th>Seviye</th>
+                                <th class="ps-4">Title</th>
+                                <th>Subject</th>
+                                <th>Level</th>
                                 <th>Format</th>
-                                <th>Ücret</th>
-                                <th>Durum</th>
-                                <th class="text-end pe-4">İşlem</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -62,20 +62,20 @@
                                     <td>
                                         @if (item.IsActive)
                                         {
-                                            <span class="badge rounded-pill" style="background-color: #a8e0d8; color: #19534c;">Aktif</span>
+                                            <span class="badge rounded-pill" style="background-color: #a8e0d8; color: #19534c;">Active</span>
                                         }
                                         else
                                         {
-                                            <span class="badge rounded-pill bg-secondary">Pasif</span>
+                                            <span class="badge rounded-pill bg-secondary">Inactive</span>
                                         }
                                     </td>
                                     <td class="text-end pe-4">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">Düzenle</a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">Edit</a>
                                         <form asp-action="ToggleActive" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id" />
                                             <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                @(item.IsActive ? "Pasife Al" : "Yayına Al")
+                                                @(item.IsActive ? "Deactivate" : "Activate")
                                             </button>
                                         </form>
                                     </td>

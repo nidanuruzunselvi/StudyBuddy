@@ -1,8 +1,174 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-4">
+
+    <section class="hero-box mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="hero-badge mb-3">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    From University Students to Middle &amp; High School Students
+                </span>
+                <h1 class="display-5 fw-bold mb-3" style="color: #1f3d4c; line-height: 1.2;">
+                    Not Just Private Tutoring, a <span style="color: #3f967c;">Guiding</span> Study Buddy
+                </h1>
+                <p class="lead mb-4" style="color: #4f6b78; font-size: 1.08rem;">
+                    StudyBuddy helps university students earn flexible extra income by sharing their knowledge,
+                    while connecting middle and high school students with accessible, friendly, and reliable academic support.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Course" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>Explore Courses
+                    </a>
+                    @if (!User.Identity!.IsAuthenticated)
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-lg px-4 bg-white"
+                           style="color: #38779c; border: 1.5px solid #b9dce0;">
+                            Become a Tutor or Student
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-stat-card shadow-sm">
+                    <h6 class="fw-bold mb-3" style="color: #22414f;">
+                        <i class="bi bi-shield-check me-2" style="color: #3f967c;"></i>Why StudyBuddy?
+                    </h6>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <i class="bi bi-patch-check-fill fs-5" style="color: #4a90b8;"></i>
+                        <div>
+                            <div class="fw-semibold small">Verified University Tutors</div>
+                            <div class="text-muted small">Every tutor is verified with a .edu.tr email address and an e-Devlet student certificate.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <i class="bi bi-wallet2 fs-5" style="color: #54b296;"></i>
+                        <div>
+                            <div class="fw-semibold small">Budget-Friendly &amp; Fair</div>
+                            <div class="text-muted small">Affordable rates for families and a meaningful extra income for university students.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-people-fill fs-5" style="color: #4a90b8;"></i>
+                        <div>
+                            <div class="fw-semibold small">Safe In-Person &amp; Online Options</div>
+                            <div class="text-muted small">Take lessons online from home or face-to-face in safe public spaces like libraries.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="text-center mb-4">
+            <span class="text-uppercase fw-semibold small" style="color: #3f967c; letter-spacing: 1px;">Our Mission</span>
+            <h2 class="fw-bold mt-1" style="color: #1f3d4c;">A Win-Win Collaboration for Both Sides</h2>
+            <p class="text-muted mx-auto" style="max-width: 650px;">
+                We build a supportive bridge that promotes equal opportunity in education while valuing university students' efforts.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 bg-white hover-lift">
+                    <div class="feature-icon icon-green">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color: #22414f;">Extra Income for University Students</h5>
+                    <p class="text-muted small mb-0">
+                        By tutoring during free hours that fit their class schedules, university students keep their academic knowledge sharp while earning income to support their independence.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 p-4 bg-white hover-lift">
+                    <div class="feature-icon icon-blue">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color: #22414f;">More Affordable &amp; Accessible Education</h5>
+                    <p class="text-muted small mb-0">
+                        We aim to ensure middle and high school students never miss out on support due to high tutoring costs. With budget-friendly one-on-one lessons, learning gaps are easily closed.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 p-4 bg-white hover-lift">
+                    <div class="feature-icon icon-teal">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color: #22414f;">Role Models &amp; Inspiration for Younger Students</h5>
+                    <p class="text-muted small mb-0">
+                        University mentors who recently went through the LGS and YKS journey speak the same language—not only teaching lessons, but also inspiring study discipline, major choices, and motivation.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5">
+        <div class="card bg-white p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-4">
+                    <span class="text-uppercase fw-semibold small" style="color: #4a90b8; letter-spacing: 1px;">How It Works</span>
+                    <h3 class="fw-bold mt-1 mb-3" style="color: #1f3d4c;">Start Your Lesson in 3 Steps</h3>
+                    <p class="text-muted small mb-0">
+                        No complicated steps—filter by your needs, pick an available time, and start learning with confidence.
+                    </p>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="step-number">1</span>
+                                <h6 class="fw-bold mb-0">Choose Your Tutor</h6>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Find the university tutor that best fits you using subject, level, city, and online/in-person filters.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="step-number">2</span>
+                                <h6 class="fw-bold mb-0">Book Your Appointment</h6>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Pick a time slot from the tutor's schedule, with parent contact confirmation for middle school students.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="step-number">3</span>
+                                <h6 class="fw-bold mb-0">Learn and Review</h6>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Complete your lesson and guide other students with experience tags and your review.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-banner text-center">
+        <h3 class="fw-bold mb-2">Ready to Join the StudyBuddy Community?</h3>
+        <p class="mb-4 opacity-90 mx-auto" style="max-width: 580px;">
+            Whether you're a student looking for academic support or a university student ready to share your knowledge and inspire others, your spot is waiting.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-4 fw-semibold" style="color: #2f6c8a;">
+                Sign Up Now
+            </a>
+            <a asp-controller="Course" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                Browse Courses
+            </a>
+        </div>
+    </section>
+
 </div>

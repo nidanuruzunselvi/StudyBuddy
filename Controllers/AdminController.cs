@@ -126,5 +126,131 @@ namespace StudyBuddy.Controllers
             TempData["Success"] = "Subject added successfully.";
             return RedirectToAction(nameof(ManageCategories));
         }
+
+        // Deletes an existing subject if it is not linked to any course (POST)
+        [HttpPost]
+        public async Task<IActionResult> DeleteSubject(int id)
+        {
+            var subject = await _context.Subjects.FindAsync(id);
+            if (subject == null)
+            {
+                TempData["Error"] = "Subject not found.";
+                return RedirectToAction(nameof(ManageCategories));
+            }
+
+            // Prevents deletion if courses are currently using this subject
+            if (await _context.Courses.AnyAsync(c => c.SubjectId == id))
+            {
+                TempData["Error"] = "This subject cannot be deleted because it is used by existing courses.";
+                return RedirectToAction(nameof(ManageCategories));
+            }
+
+            _context.Subjects.Remove(subject);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Subject deleted successfully.";
+            return RedirectToAction(nameof(ManageCategories));
+        }
+
+        // Adds a new safe meeting place type (POST)
+        [HttpPost]
+        public async Task<IActionResult> AddMeetingPlaceType(string name)
+        {
+            // Validates that the meeting place type name is not empty
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                TempData["Error"] = "Meeting place type name cannot be empty.";
+                return RedirectToAction(nameof(ManageCategories));
+            }
+
+            // Checks if a meeting place type with the same name already exists
+            var trimmedName = name.Trim();
+            if (await _context.MeetingPlaceTypes.AnyAsync(m => m.Name.ToLower() == trimmedName.ToLower()))
+            {
+                TempData["Error"] = "This meeting place type is already registered in the system.";
+                return RedirectToAction(nameof(ManageCategories));
+            }
+
+            // Saves the new meeting place type to the database
+            _context.MeetingPlaceTypes.Add(new MeetingPlaceType { Name = trimmedName });
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Meeting place type added successfully.";
+            return RedirectToAction(nameof(ManageCategories));
+        }
+
+        // Deletes an existing meeting place type if it is not in use (POST)
+        [HttpPost]
+        public async Task<IActionResult> DeleteMeetingPlaceType(int id)
+        {
+            var place = await _context.MeetingPlaceTypes.FindAsync(id);
+            if (place == null)
+            {
+                TempData["Error"] = "Meeting place type not found.";
+                return RedirectToAction(nameof(ManageCategories));
+            }
+
+            try
+            {
+                _context.MeetingPlaceTypes.Remove(place);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Meeting place type deleted successfully.";
+            }
+            catch (DbUpdateException)
+            {
+                // Prevents a crash if the place type is referenced by existing appointments
+                TempData["Error"] = "This meeting place type cannot be deleted because it is used in existing appointments.";
+            }
+
+            return RedirectToAction(nameof(ManageCategories));
+        }
+
+        // Displays all student reviews for admin moderation (GET)
+        [HttpGet]
+        public async Task<IActionResult> ModerateReviews()
+        {
+            var reviews = await _context.Reviews
+                .Include(r => r.Student)
+                .Include(r => r.InstructorProfile)
+                    .ThenInclude(ip => ip!.User)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            return View(reviews);
+        }
+
+        // Removes a student review and recalculates the instructor's average rating (POST)
+        [HttpPost]
+        public async Task<IActionResult> DeleteReview(int id)
+        {
+            var review = await _context.Reviews
+                .Include(r => r.InstructorProfile)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (review == null)
+            {
+                TempData["Error"] = "Review not found.";
+                return RedirectToAction(nameof(ModerateReviews));
+            }
+
+            var instructorProfile = review.InstructorProfile;
+            _context.Reviews.Remove(review);
+            await _context.SaveChangesAsync();
+
+            // Updates the instructor's average rating after removing the review
+            if (instructorProfile != null)
+            {
+                var remainingRatings = await _context.Reviews
+                    .Where(r => r.InstructorProfile != null && r.InstructorProfile.Id == instructorProfile.Id)
+                    .Select(r => r.Rating)
+                    .ToListAsync();
+
+                instructorProfile.AverageRating = remainingRatings.Any()
+                    ? remainingRatings.Average()
+                    : 0;
+                await _context.SaveChangesAsync();
+            }
+
+            TempData["Success"] = "Review removed successfully.";
+            return RedirectToAction(nameof(ModerateReviews));
+        }
     }
 }

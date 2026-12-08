@@ -20,25 +20,25 @@ namespace StudyBuddy.Data
                 context.Users.AddRange(
                     new AppUser
                     {
-                        FullName = "Admin 1",
-                        Email = "admin1@studybuddy.com",
-                        Password = "Admin123!",
+                        FullName = "Nidanur",
+                        Email = "nidanur@studybuddy.com",
+                        Password = "nidanur123",
                         Role = "Admin",
                         ApprovalStatus = "Approved"
                     },
                     new AppUser
                     {
-                        FullName = "Admin 2",
-                        Email = "admin2@studybuddy.com",
-                        Password = "Admin123!",
+                        FullName = "Tuğba",
+                        Email = "tugba@studybuddy.com",
+                        Password = "tuğba123",
                         Role = "Admin",
                         ApprovalStatus = "Approved"
                     },
                     new AppUser
                     {
-                        FullName = "Admin 3",
-                        Email = "admin3@studybuddy.com",
-                        Password = "Admin123!",
+                        FullName = "Sümeyye",
+                        Email = "sumeyye@studybuddy.com",
+                        Password = "sumeyye123",
                         Role = "Admin",
                         ApprovalStatus = "Approved"
                     }

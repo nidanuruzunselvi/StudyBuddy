@@ -78,7 +78,7 @@
                         <form asp-action="Approve" method="post" class="mb-1">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
-                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="Meeting place or class link" />
+                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="Meeting place or class link" required />
                             <button type="submit" class="btn btn-sm btn-success">Approve</button>
                         </form>
                         <form asp-action="CancelOrReject" method="post" class="d-inline">
@@ -98,7 +98,7 @@
                     }
 
                     <!--Allow cancel while appointment is pending or approved -->
-                    @if (item.Status == "Pending" || item.Status == "Approved")
+                    @if (item.Status == "Approved" || (item.Status == "Pending" && role == "Student"))
                     {
                         <form asp-action="CancelOrReject" method="post" class="d-inline">
                             @Html.AntiForgeryToken()

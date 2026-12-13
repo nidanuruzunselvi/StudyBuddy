@@ -65,7 +65,8 @@ namespace StudyBuddy.Data
                     new MeetingPlaceType { Name = "Library" },
                     new MeetingPlaceType { Name = "Culture Center" },
                     new MeetingPlaceType { Name = "Cafe" },
-                    new MeetingPlaceType { Name = "Study Area" }
+                    new MeetingPlaceType { Name = "Study Area" },
+                    new MeetingPlaceType { Name = "No Preference (Any Public Place)" }
                 );
             }
 

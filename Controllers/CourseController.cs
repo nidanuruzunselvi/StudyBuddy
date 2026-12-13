@@ -96,7 +96,11 @@ namespace StudyBuddy.Controllers
 
             // Get upcoming and unbooked schedule slots
             ViewBag.AvailableSchedules = course.InstructorProfile?.Schedules
-                .Where(s => !s.IsBooked && s.AvailableDate.Date >= DateTime.Today)
+                .Where(s => !s.IsBooked
+                    && s.AvailableDate.Date >= DateTime.Today
+                    && (course.DeliveryFormat == "Both"
+                        || s.Format == "Both"
+                        || s.Format == course.DeliveryFormat))
                 .OrderBy(s => s.AvailableDate)
                 .ThenBy(s => s.StartTime)
                 .ToList() ?? new List<Schedule>();

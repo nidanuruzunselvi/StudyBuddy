@@ -29,8 +29,8 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-    <!--Ask for meeting place when lesson is face to face or both-->
-    @if (course?.DeliveryFormat == "Face to Face" || course?.DeliveryFormat == "Both")
+    <!--Ask for meeting place when lesson is face-to-face or both-->
+    @if (course?.DeliveryFormat == "Face-to-Face" || course?.DeliveryFormat == "Both")
     {
         <div class="mb-3">
             <label asp-for="MeetingPlaceTypeId" class="form-label">Meeting Place Type</label>

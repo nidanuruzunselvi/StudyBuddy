@@ -106,7 +106,10 @@ namespace StudyBuddy.Controllers
             var studentId = GetCurrentUserId();
             var student = await _context.Users.FindAsync(studentId);
             var schedule = await _context.Schedules.FindAsync(appointment.ScheduleId);
-            var course = await _context.Courses.FindAsync(appointment.CourseId);
+            var course = await _context.Courses
+            .Include(c => c.Subject)
+            .Include(c => c.InstructorProfile).ThenInclude(p => p!.User)
+            .FirstOrDefaultAsync(c => c.Id == appointment.CourseId);
 
             if (student == null || schedule == null || course == null)
                 return NotFound();
@@ -116,7 +119,7 @@ namespace StudyBuddy.Controllers
                 ModelState.AddModelError("", "This time slot is already booked.");
 
             //if student is in middle school, parent info is required
-            if (string.Equals(student.GradeLevel, "Ortaokul", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(student.GradeLevel, "Middle School", StringComparison.OrdinalIgnoreCase))
             {
                 if (string.IsNullOrWhiteSpace(appointment.ParentName))
                     ModelState.AddModelError(nameof(appointment.ParentName), "Parent name is required for middle school students.");
@@ -125,8 +128,8 @@ namespace StudyBuddy.Controllers
                     ModelState.AddModelError(nameof(appointment.ParentContactNote), "Parent contact note is required for middle school students.");
             }
 
-            //check meeting place if lesson is face to face
-            if (course.DeliveryFormat == "Yüz Yüze" && appointment.MeetingPlaceTypeId == null)
+            //check meeting place if lesson is face-to-face
+            if ((course.DeliveryFormat == "Face-to-Face" || schedule.Format == "Face-to-Face") && appointment.MeetingPlaceTypeId == null)
                 ModelState.AddModelError(nameof(appointment.MeetingPlaceTypeId), "Please choose a meeting place for face-to-face lessons.");
 
             if (!ModelState.IsValid)
@@ -171,15 +174,19 @@ namespace StudyBuddy.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Approve(int id, string? instructorMeetingNote)
-        {
+        { 
+            if (string.IsNullOrWhiteSpace(instructorMeetingNote))
+            {
+                TempData["Error"] = "Please enter a meeting location or class link before approving.";
+                return RedirectToAction(nameof(MyAppointments));
+            }
+           
             var appointment = await _context.Appointments.FindAsync(id);
             if (appointment == null)
                 return NotFound();
 
             appointment.Status = "Approved";
-            appointment.InstructorMeetingNote = string.IsNullOrWhiteSpace(instructorMeetingNote)
-                ? "Approved by instructor."
-                : instructorMeetingNote.Trim();
+            appointment.InstructorMeetingNote = instructorMeetingNote.Trim();
 
             await _context.SaveChangesAsync();
             TempData["Success"] = "Appointment approved.";

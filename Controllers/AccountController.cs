@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudyBuddy.Data;
@@ -44,6 +45,12 @@ namespace StudyBuddy.Controllers
             if (await _context.Users.AnyAsync(u => u.Email == model.Email))
             {
                 ViewBag.Error = "An account with this email address already exists.";
+                return View(model);
+            }
+
+            if (string.IsNullOrWhiteSpace(model.City) || string.IsNullOrWhiteSpace(model.District))
+            {
+                ViewBag.Error = "City and district information are required.";
                 return View(model);
             }
 
@@ -191,6 +198,66 @@ namespace StudyBuddy.Controllers
             }
 
             return RedirectToAction("Index", "Home");
+        }
+
+        [Authorize(Roles = "Student")]
+        [HttpGet]
+        public async Task<IActionResult> EditProfile()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId))
+                return Unauthorized();
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return NotFound();
+
+            return View(user);
+        }
+
+        [Authorize(Roles = "Student")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(AppUser model)
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out int userId))
+                return Unauthorized();
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(model.FullName) ||
+                string.IsNullOrWhiteSpace(model.City) ||
+                string.IsNullOrWhiteSpace(model.District) ||
+                (model.GradeLevel != "Middle School" && model.GradeLevel != "High School"))
+            {
+                ViewBag.Error = "Full name, grade level, city, and district are required.";
+                model.Email = user.Email;
+                return View(model);
+            }
+
+            user.FullName = model.FullName.Trim();
+            user.GradeLevel = model.GradeLevel;
+            user.City = model.City.Trim();
+            user.District = model.District.Trim();
+
+            await _context.SaveChangesAsync();
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.FullName),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role)
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+
+            TempData["Success"] = "Your student profile has been updated.";
+            return RedirectToAction(nameof(EditProfile));
         }
 
         // Signs the current user out and redirects to the home page (POST)

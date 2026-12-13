@@ -1,0 +1,65 @@
+@model StudyBuddy.Models.Review
+@{
+    ViewData["Title"] = "Edit Review";
+    var appointment = ViewBag.Appointment as StudyBuddy.Models.Appointment;
+    var availableTags = ViewBag.AvailableTags as string[] ?? Array.Empty<string>();
+    var currentTags = (Model.SelectedTags ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+        .Select(t => t.Trim())
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+}
+
+<h2>Edit Review</h2>
+
+@if (appointment != null)
+{
+    <p class="text-muted">
+        <strong>Course:</strong> @appointment.Course?.Title —
+        <strong>Instructor:</strong> @appointment.Course?.InstructorProfile?.User?.FullName
+    </p>
+}
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="AppointmentId" />
+    <input type="hidden" asp-for="InstructorProfileId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="Rating" class="form-label">Rating (1 - 5)</label>
+        <select asp-for="Rating" class="form-select">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Very Good</option>
+            <option value="3">3 - Good</option>
+            <option value="2">2 - Average</option>
+            <option value="1">1 - Poor</option>
+        </select>
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label d-block">Tags</label>
+        @foreach (var tag in availableTags)
+        {
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="selectedTags" value="@tag" id="tag_@tag" checked="@currentTags.Contains(tag)" />
+                <label class="form-check-label" for="tag_@tag">@tag</label>
+            </div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label">Your Comment</label>
+        <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Comment" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Go Back</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -50,18 +51,6 @@ namespace StudyBuddy.Controllers
             if (!string.IsNullOrWhiteSpace(deliveryFormat))
                 query = query.Where(c => c.DeliveryFormat == deliveryFormat || c.DeliveryFormat == "Both");
 
-            if (!string.IsNullOrWhiteSpace(city))
-                query = query.Where(c => c.InstructorProfile!.User!.City != null &&
-                                         c.InstructorProfile.User.City.ToLower().Contains(city.Trim().ToLower()));
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var term = search.Trim().ToLower();
-                query = query.Where(c => c.Title.ToLower().Contains(term) ||
-                                         c.Description.ToLower().Contains(term) ||
-                                         c.InstructorProfile!.User!.FullName.ToLower().Contains(term));
-            }
-
             // Send subjects and selected filter values to the view
             ViewBag.Subjects = new SelectList(await _context.Subjects.OrderBy(s => s.Name).ToListAsync(), "Id", "Name", subjectId);
             ViewBag.SelectedEducationLevel = educationLevel;
@@ -73,6 +62,27 @@ namespace StudyBuddy.Controllers
             var courses = await query
                 .OrderByDescending(c => c.InstructorProfile!.AverageRating)
                 .ToListAsync();
+
+            var trCulture = new CultureInfo("tr-TR");
+
+            if (!string.IsNullOrWhiteSpace(city))
+            {
+                var cityTerm = city.Trim().ToLower(trCulture);
+                courses = courses
+                    .Where(c => (c.InstructorProfile?.User?.City ?? "").ToLower(trCulture).Contains(cityTerm))
+                    .ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower(trCulture);
+                courses = courses
+                    .Where(c => (c.Title ?? "").ToLower(trCulture).Contains(term) ||
+                                (c.Description ?? "").ToLower(trCulture).Contains(term) ||
+                                (c.InstructorProfile?.User?.FullName ?? "").ToLower(trCulture).Contains(term) ||
+                                (c.InstructorProfile?.University ?? "").ToLower(trCulture).Contains(term))
+                    .ToList();
+            }
 
             return View(courses);
         }
@@ -114,6 +124,17 @@ namespace StudyBuddy.Controllers
                     .AnyAsync(f => f.StudentId == userId && f.InstructorProfileId == course.InstructorProfileId);
             }
             ViewBag.IsFavorited = isFavorited;
+
+            var courseAppointmentsWithReviews = await _context.Appointments
+                .Where(a => a.CourseId == id && a.Review != null)
+                .Include(a => a.Review!)
+                    .ThenInclude(r => r.Student)
+                .ToListAsync();
+
+            ViewBag.CourseReviews = courseAppointmentsWithReviews
+                .Select(a => a.Review!)
+                .OrderByDescending(r => r.Id)
+                .ToList();
 
             return View(course);
         }

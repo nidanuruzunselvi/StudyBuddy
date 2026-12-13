@@ -3,6 +3,13 @@
 @{
     ViewData["Title"] = "My Appointments";
     var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    var activeAppointments = Model.Where(a => a.Status == "Pending" || a.Status == "Approved").ToList();
+    var pastAppointments = Model.Where(a => a.Status != "Pending" && a.Status != "Approved").ToList();
+    var tabSections = new[]
+    {
+        new { Id = "active", IsActive = true, EmptyText = "No active appointments.", Items = activeAppointments },
+        new { Id = "past", IsActive = false, EmptyText = "No past appointments.", Items = pastAppointments }
+    };
 }
 
 <h2>Appointments</h2>
@@ -17,110 +24,151 @@
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<table class="table table-bordered align-middle">
-    <thead>
-        <tr>
-            <th>Course</th>
-            <th>Date & Time</th>
-            <th>@(role == "Instructor" ? "Student" : "Instructor")</th>
-            <th>Location / Notes</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    <strong>@item.Course?.Title</strong><br />
-                    <small class="text-muted">@item.Course?.Subject?.Name</small>
-                </td>
-                <td>
-                    @item.Schedule?.AvailableDate.ToString("dd.MM.yyyy")<br />
-                    <small>@item.Schedule?.StartTime - @item.Schedule?.EndTime</small>
-                </td>
-                <td>
-                    <!--instructor sees student info and parent info if added-->
-                    @if (role == "Instructor")
-                    {
-                        <span>@item.Student?.FullName (@item.Student?.GradeLevel)</span>
-                        @if (!string.IsNullOrWhiteSpace(item.ParentName))
+<ul class="nav nav-tabs mb-3" id="appointmentTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" role="tab">
+            Active (@activeAppointments.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+            Past (@pastAppointments.Count)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="appointmentTabsContent">
+    @foreach (var tab in tabSections)
+    {
+        <div class="tab-pane fade @(tab.IsActive ? "show active" : "")" id="@tab.Id" role="tabpanel">
+            @if (!tab.Items.Any())
+            {
+                <p class="text-muted mt-3">@tab.EmptyText</p>
+            }
+            else
+            {
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Date & Time</th>
+                            <th>@(role == "Instructor" ? "Student" : "Instructor")</th>
+                            <th>Location / Notes</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in tab.Items)
                         {
-                            <br /><small class="text-muted">Parent: @item.ParentName (@item.ParentContactNote)</small>
+                            <tr>
+                                <td>
+                                    <strong>@item.Course?.Title</strong><br />
+                                    <small class="text-muted">@item.Course?.Subject?.Name</small>
+                                </td>
+                                <td>
+                                    @item.Schedule?.AvailableDate.ToString("dd.MM.yyyy")<br />
+                                    <small>@item.Schedule?.StartTime - @item.Schedule?.EndTime</small>
+                                </td>
+                                <td>
+                                    <!--instructor sees student info and parent info if added-->
+                                    @if (role == "Instructor")
+                                    {
+                                        <span>@item.Student?.FullName (@item.Student?.GradeLevel)</span>
+                                        @if (!string.IsNullOrWhiteSpace(item.ParentName))
+                                        {
+                                            <br /><small class="text-muted">Parent: @item.ParentName (@item.ParentContactNote)</small>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span>@item.Course?.InstructorProfile?.User?.FullName</span>
+                                    }
+                                </td>
+                                <td>
+                                    <!--show meeting place, student note, and instructor meeting note-->
+                                    @if (item.Schedule?.Format == "Online")
+                                    {
+                                        <div class="mb-1"><span class="badge bg-info text-dark">Online</span></div>
+                                    }
+                                    else if (item.Schedule?.Format == "Face-to-Face")
+                                    {
+                                        <div class="mb-1"><span class="badge bg-warning text-dark">Face-to-Face</span></div>
+                                    }
+                                    @if (item.MeetingPlaceType != null)
+                                    {
+                                        <div><strong>Location:</strong> @item.MeetingPlaceType.Name</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.StudentNote))
+                                    {
+                                        <div><strong>Student Note:</strong> @item.StudentNote</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.InstructorMeetingNote))
+                                    {
+                                        <div class="text-info"><strong>Meeting / Link:</strong> @item.InstructorMeetingNote</div>
+                                    }
+                                </td>
+                                <td><span class="badge bg-secondary">@item.Status</span></td>
+                                <td>
+                                    <!--instructor actions for pending or approved appointments-->
+                                    @if (role == "Instructor" && item.Status == "Pending")
+                                    {
+                                        <form asp-action="Approve" method="post" class="mb-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="@(item.Schedule?.Format == "Online" ? "Enter class link (Zoom / Meet)" : "Enter exact meeting address")" required />
+                                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                        </form>
+                                        <form asp-action="CancelOrReject" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="newStatus" value="Rejected" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                        </form>
+                                    }
+                                    else if (role == "Instructor" && item.Status == "Approved")
+                                    {
+                                        <form asp-action="Complete" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-primary">Complete the Lesson</button>
+                                        </form>
+                                    }
+
+                                    <!--Allow cancel while appointment is pending or approved -->
+                                    @if (item.Status == "Approved" || (item.Status == "Pending" && role == "Student"))
+                                    {
+                                        <form asp-action="CancelOrReject" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="newStatus" value="Cancelled" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                        </form>
+                                    }
+
+                                    <!-- student can write a review only after lesson is completed -->
+                                    @if (role == "Student" && item.Status == "Completed" && item.Review == null)
+                                    {
+                                        <a asp-controller="Review" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-warning">
+                                             Write a Review       
+                                        </a>
+                                    }
+                                    else if (item.Review != null)
+                                    {
+                                        <span class="text-success small d-block mb-1">Rated (@item.Review.Rating/5)</span>
+                                        @if (role == "Student")
+                                        {
+                                            <a asp-controller="Review" asp-action="Edit" asp-route-id="@item.Review.Id" class="btn btn-sm btn-outline-secondary">
+                                                Edit Review
+                                            </a>
+                                        }
+                                    }
+                                </td>
+                            </tr>
                         }
-                    }
-                    else
-                    {
-                        <span>@item.Course?.InstructorProfile?.User?.FullName</span>
-                    }
-                </td>
-                <td>
-                    <!--show meeting place, student note, and instructor meeting note-->
-                    @if (item.MeetingPlaceType != null)
-                    {
-                        <div><strong>Location:</strong> @item.MeetingPlaceType.Name</div>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(item.StudentNote))
-                    {
-                        <div><strong>Student Note:</strong> @item.StudentNote</div>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(item.InstructorMeetingNote))
-                    {
-                        <div class="text-info"><strong>Meeting / Link:</strong> @item.InstructorMeetingNote</div>
-                    }
-                </td>
-                <td><span class="badge bg-secondary">@item.Status</span></td>
-                <td>
-                    <!--instructor actions for pending or approved appointments-->
-                    @if (role == "Instructor" && item.Status == "Pending")
-                    {
-                        <form asp-action="Approve" method="post" class="mb-1">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="text" name="instructorMeetingNote" class="form-control form-control-sm mb-1" placeholder="Meeting place or class link" required />
-                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                        </form>
-                        <form asp-action="CancelOrReject" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="hidden" name="newStatus" value="Rejected" />
-                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
-                        </form>
-                    }
-                    else if (role == "Instructor" && item.Status == "Approved")
-                    {
-                        <form asp-action="Complete" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <button type="submit" class="btn btn-sm btn-primary">Complete the Lesson</button>
-                        </form>
-                    }
-
-                    <!--Allow cancel while appointment is pending or approved -->
-                    @if (item.Status == "Approved" || (item.Status == "Pending" && role == "Student"))
-                    {
-                        <form asp-action="CancelOrReject" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="hidden" name="newStatus" value="Cancelled" />
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
-                        </form>
-                    }
-
-                    <!-- student can write a review only after lesson is completed -->
-                    @if (role == "Student" && item.Status == "Completed" && item.Review == null)
-                    {
-                        <a asp-controller="Review" asp-action="Create" asp-route-appointmentId="@item.Id" class="btn btn-sm btn-warning">
-                             Write a Review       
-                        </a>
-                    }
-                    else if (item.Review != null)
-                    {
-                        <span class="text-success small">Rated (@item.Review.Rating/5)</span>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>

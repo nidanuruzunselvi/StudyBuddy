@@ -105,6 +105,75 @@ namespace StudyBuddy.Controllers
             return RedirectToAction("MyAppointments", "Appointment");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var studentId = GetCurrentUserId();
+            var review = await _context.Reviews
+                .FirstOrDefaultAsync(r => r.Id == id && r.StudentId == studentId);
+
+            if (review == null)
+                return NotFound();
+
+            var appointment = await _context.Appointments
+                .Include(a => a.Course).ThenInclude(c => c!.InstructorProfile).ThenInclude(p => p!.User)
+                .FirstOrDefaultAsync(a => a.Id == review.AppointmentId && a.StudentId == studentId);
+
+            ViewBag.Appointment = appointment;
+            ViewBag.AvailableTags = new[] { "Patient", "Exam Focused", "On Time", "Clear Explanation", "Shares Resources" };
+
+            return View(review);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Review review, string[]? selectedTags)
+        {
+            var studentId = GetCurrentUserId();
+            var existingReview = await _context.Reviews
+                .FirstOrDefaultAsync(r => r.Id == review.Id && r.StudentId == studentId);
+
+            if (existingReview == null)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                var appointment = await _context.Appointments
+                    .Include(a => a.Course).ThenInclude(c => c!.InstructorProfile).ThenInclude(p => p!.User)
+                    .FirstOrDefaultAsync(a => a.Id == existingReview.AppointmentId && a.StudentId == studentId);
+
+                review.SelectedTags = selectedTags != null && selectedTags.Length > 0
+                    ? string.Join(",", selectedTags)
+                    : null;
+
+                ViewBag.Appointment = appointment;
+                ViewBag.AvailableTags = new[] { "Patient", "Exam Focused", "On Time", "Clear Explanation", "Shares Resources" };
+                return View(review);
+            }
+
+            existingReview.Rating = review.Rating;
+            existingReview.Comment = review.Comment;
+            existingReview.SelectedTags = selectedTags != null && selectedTags.Length > 0
+                ? string.Join(",", selectedTags)
+                : null;
+
+            await _context.SaveChangesAsync();
+
+            var instructorProfile = await _context.InstructorProfiles.FindAsync(existingReview.InstructorProfileId);
+            if (instructorProfile != null)
+            {
+                var avgRating = await _context.Reviews
+                    .Where(r => r.InstructorProfileId == instructorProfile.Id)
+                    .AverageAsync(r => (double)r.Rating);
+
+                instructorProfile.AverageRating = Math.Round(avgRating, 1);
+                await _context.SaveChangesAsync();
+            }
+
+            TempData["Success"] = "Review updated and instructor rating recalculated.";
+            return RedirectToAction("MyAppointments", "Appointment");
+        }
+
         //add or remove instructor from student's favorites
         [HttpPost]
         [ValidateAntiForgeryToken]

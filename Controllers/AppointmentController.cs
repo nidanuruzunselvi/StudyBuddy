@@ -82,6 +82,11 @@ namespace StudyBuddy.Controllers
 
             if (course == null || schedule == null)
                 return NotFound("Course or selected free time slot not found.");
+            if (schedule.InstructorProfileId != course.InstructorProfileId ||
+                (course.DeliveryFormat != "Both" && schedule.Format != course.DeliveryFormat))
+            {
+                return BadRequest("Selected schedule slot does not match this course.");
+            }
 
             //send course,schedule and meeting places to view
             ViewBag.Course = course;
@@ -113,6 +118,11 @@ namespace StudyBuddy.Controllers
 
             if (student == null || schedule == null || course == null)
                 return NotFound();
+            if (schedule.InstructorProfileId != course.InstructorProfileId ||
+            (course.DeliveryFormat != "Both" && schedule.Format != course.DeliveryFormat))
+            {
+                return BadRequest("Selected schedule slot does not match this course.");
+            }
 
             //check if slot is already booked by someone else
             if (schedule.IsBooked)
@@ -128,8 +138,8 @@ namespace StudyBuddy.Controllers
                     ModelState.AddModelError(nameof(appointment.ParentContactNote), "Parent contact note is required for middle school students.");
             }
 
-            //check meeting place if lesson is face-to-face
-            if ((course.DeliveryFormat == "Face-to-Face" || schedule.Format == "Face-to-Face") && appointment.MeetingPlaceTypeId == null)
+            //check meeting place only when the selected schedule slot is face-to-face
+            if (schedule.Format == "Face-to-Face" && appointment.MeetingPlaceTypeId == null)
                 ModelState.AddModelError(nameof(appointment.MeetingPlaceTypeId), "Please choose a meeting place for face-to-face lessons.");
 
             if (!ModelState.IsValid)
@@ -174,13 +184,13 @@ namespace StudyBuddy.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Approve(int id, string? instructorMeetingNote)
-        { 
+        {
             if (string.IsNullOrWhiteSpace(instructorMeetingNote))
             {
                 TempData["Error"] = "Please enter a meeting location or class link before approving.";
                 return RedirectToAction(nameof(MyAppointments));
             }
-           
+
             var appointment = await _context.Appointments.FindAsync(id);
             if (appointment == null)
                 return NotFound();
@@ -207,6 +217,8 @@ namespace StudyBuddy.Controllers
 
             if (appointment == null)
                 return NotFound();
+            if (appointment.Status == "Completed")
+                return BadRequest();
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
@@ -247,6 +259,8 @@ namespace StudyBuddy.Controllers
 
             if (appointment == null)
                 return NotFound();
+            if (appointment.Status != "Approved")
+                return RedirectToAction(nameof(MyAppointments));
 
             appointment.Status = "Completed";
 

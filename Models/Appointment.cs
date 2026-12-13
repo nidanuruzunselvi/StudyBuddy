@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 namespace StudyBuddy.Models
 {
     // Represents a tutoring appointment booked between a student and an instructor
@@ -32,6 +33,7 @@ namespace StudyBuddy.Models
         // Stores the parent's full name for middle and high school students
         public string? ParentName { get; set; }
         // Stores parent contact details or notes for guardian verification
+        [RegularExpression(@"^05\d{2}\s?\d{3}\s?\d{2}\s?\d{2}$", ErrorMessage = "Please enter a valid Turkish phone number (e.g. 05XX XXX XX XX).")]
         public string? ParentContactNote { get; set; }
 
         // Stores meeting details, location instructions, or online link provided by the instructor

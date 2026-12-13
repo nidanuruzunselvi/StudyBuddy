@@ -4,7 +4,8 @@
     var availableSchedules = ViewBag.AvailableSchedules as List<StudyBuddy.Models.Schedule> ?? new List<StudyBuddy.Models.Schedule>();
     bool isFavorited = ViewBag.IsFavorited ?? false;
     var instructor = Model.InstructorProfile;
-    var reviews = instructor?.Reviews?.OrderByDescending(r => r.Id).ToList() ?? new List<StudyBuddy.Models.Review>();
+    var reviews = ViewBag.CourseReviews as List<StudyBuddy.Models.Review> ?? new List<StudyBuddy.Models.Review>();
+    var totalInstructorReviews = instructor?.Reviews?.Count ?? 0;
     var classYearText = instructor != null ? $"{instructor.ClassYear}" : "";
 }
 
@@ -68,7 +69,7 @@
                 <h5 class="fw-semibold mb-3" style="color: #3b5978;">Student Reviews (@reviews.Count)</h5>
                 @if (!reviews.Any())
                 {
-                    <p class="text-muted mb-0">No reviews yet for this instructor.</p>
+                    <p class="text-muted mb-0">No reviews yet for this course.</p>
                 }
                 else
                 {
@@ -112,7 +113,7 @@
                         <span class="badge rounded-pill" style="background-color: #fff3cd; color: #856404;">
                             @string.Format("{0:0.0}", instructor.AverageRating) / 5
                         </span>
-                        <span class="text-muted small ms-1">(@reviews.Count reviews · @instructor.CompletedLessonsCount lessons)</span>
+                        <span class="text-muted small ms-1">(@totalInstructorReviews reviews · @instructor.CompletedLessonsCount lessons)</span>
                     </div>
 
                     <ul class="list-unstyled small text-secondary mb-3">

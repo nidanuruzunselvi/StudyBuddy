@@ -1,4 +1,3 @@
-<!--review form for student after lesson is completed -->
 @model StudyBuddy.Models.Review
 @{
     ViewData["Title"] = "Rate Lesson";
@@ -8,7 +7,6 @@
 
 <h2>Rate Lesson</h2>
 
-<!--show course and instructor info for this lesson-->
 @if (appointment != null)
 {
     <p class="text-muted">
@@ -24,7 +22,6 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
-    <!--Rating dropdown from 1 to 5-->
     <div class="mb-3">
         <label asp-for="Rating" class="form-label">Rating (1 - 5)</label>
         <select asp-for="Rating" class="form-select">
@@ -33,11 +30,10 @@
             <option value="3">3 - Good</option>
             <option value="2">2 - Average</option>
             <option value="1">1 - Poor</option>
-            </select>
-            <span asp-validation-for="Rating" class="text-danger"></span>
+        </select>
+        <span asp-validation-for="Rating" class="text-danger"></span>
     </div>
 
-    <!--optional quick tags for instructor-->
     <div class="mb-3">
         <label class="form-label d-block">Tags</label>
         @foreach (var tag in availableTags)
@@ -49,15 +45,14 @@
         }
     </div>
 
-    <!--student comment box-->
     <div class="mb-3">
         <label asp-for="Comment" class="form-label">Your Comment</label>
         <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Comment" class="text-danger"></span>
     </div>
 
-   <button type="submit" class="btn btn-primary">Submit Review</button>
-   <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Go Back</a>
+    <button type="submit" class="btn btn-primary">Submit Review</button>
+    <a asp-controller="Appointment" asp-action="MyAppointments" class="btn btn-secondary">Go Back</a>
 </form>
 
 @section Scripts {
